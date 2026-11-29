@@ -13,6 +13,7 @@ notebooks/bridge
 notebooks/vehicle_library
 notebooks/nonlinear
 notebooks/nonprismatic
+notebooks/csf_integration
 notebooks/timoshenko
 notebooks/foundation
 notebooks/creep_shrinkage_thermal
