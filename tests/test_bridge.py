@@ -41,7 +41,8 @@ def test_maxvals():
 
 def test_la():
     """
-    Tests 300LA against Appendix C of AS5100.2
+    Compare rounded simple-span moments with AS 5100.2 Appendix C for the
+    default 300LA train with ten groups at uniform 12 m centres.
     """
     spans = [5, 10, 20, 30, 40, 50, 100]
     bm = []

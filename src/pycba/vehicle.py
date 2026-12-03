@@ -429,35 +429,57 @@ class VehicleLibrary:
             return Vehicle(np.array([]), np.array([80.0]))
 
         @staticmethod
-        def get_la_rail(axle_group_count=10, axle_group_spacing=12, axle_weight=300):
+        def get_la_rail(axle_group_count=None, axle_group_spacing=12, axle_weight=300):
             """
             The AS 5100.2 LA rail load model, including the simulated locomotive.
             The default 300 kN axle weight is the 300LA; pass ``axle_weight`` for
             other variants (e.g. 250, 150).
 
+            AS 5100.2 (clause [TBC]) states that "the spacing between the centres
+            of each simulated axle group shall vary between 12 and 20 m to give
+            the maximum effect". Each centre-to-centre spacing may differ.
+            The caller is responsible for finding the governing spacings.
+
             Parameters
             ----------
-            axle_group_count : int
-                The number of axle groups; enough to cover the adverse portion of
-                the influence line for the component being examined.
-            axle_group_spacing : float
-                Centre-to-centre group spacing, min. 12 m, max. 20 m (not a gap).
+            axle_group_count : int, optional
+                Number of groups covering the adverse portion of the influence
+                line. Defaults to 10 for scalar spacing. For a vector, the count
+                is one more than the number of spacings.
+            axle_group_spacing : float or 1-D array-like, optional
+                Centre-to-centre spacing in metres, from 12 to 20 inclusive.
+                A scalar applies to every pair of successive groups (default
+                12 m). A vector gives one spacing per pair, starting at the
+                locomotive end. An empty vector gives one group.
             axle_weight : float
                 The nominal axle weight. Default 300 kN (300LA).
 
             Raises
             ------
             ValueError
-                If the group spacing is outside 12-20 m, or the group count < 1.
+                If a spacing is outside 12-20 m, the spacings are neither scalar
+                nor one-dimensional, or the count is less than one or inconsistent
+                with the spacing vector.
 
             Returns
             -------
             Vehicle
             """
-            if axle_group_spacing < 12.0 or axle_group_spacing > 20.0:
+            spacings = np.asarray(axle_group_spacing)
+            if spacings.ndim > 1:
+                raise ValueError("Axle group spacing must be a scalar or a 1-D vector")
+            if np.iscomplexobj(spacings) or not np.all(
+                (12 <= spacings) & (spacings <= 20)
+            ):
                 raise ValueError("Axle group spacing should be between 12 and 20 m")
-            if axle_group_count < 1:
+            if axle_group_count is not None and axle_group_count < 1:
                 raise ValueError("Need at least one axle group")
+            if spacings.ndim == 0:
+                if axle_group_count is None:
+                    axle_group_count = 10
+                spacings = np.full(axle_group_count - 1, spacings)
+            elif axle_group_count is not None and axle_group_count != len(spacings) + 1:
+                raise ValueError("Expected one fewer spacing than axle groups")
 
             axs = [2.0]  # simulated locomotive
             axw = [360.0]
@@ -467,16 +489,21 @@ class VehicleLibrary:
 
             axs += single_ags
             axw += single_agw
-            for _ in range(2, axle_group_count + 1):
-                axs += [axle_group_spacing - group_length] + single_ags
+            for spacing in spacings:
+                axs += [spacing - group_length] + single_ags
                 axw += single_agw
 
             axw = (axle_weight / 300.0) * np.array(axw)
             return Vehicle(np.array(axs), axw)
 
         @staticmethod
-        def get_300la(axle_group_count=10, axle_group_spacing=12) -> Vehicle:
-            """The AS 5100.2 300LA rail load model (:meth:`get_la_rail` with 300 kN axles)."""
+        def get_300la(axle_group_count=None, axle_group_spacing=12) -> Vehicle:
+            """Build the AS 5100.2 300LA train with 300 kN nominal axle loads.
+
+            Use a scalar for uniform group spacing or supply one centre-to-centre
+            distance per successive pair of groups. See :meth:`get_la_rail` for
+            spacing limits and the group-count convention.
+            """
             return VehicleLibrary.AU.get_la_rail(
                 axle_group_count, axle_group_spacing, axle_weight=300.0
             )
