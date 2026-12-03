@@ -18,6 +18,7 @@ def test_basic_il():
     ils.create_ils(step=0.5)
 
     (x, y) = ils.get_il(15.0, "V")
+    np.testing.assert_array_equal(x, np.arange(41) * 0.5)
     assert y == pytest.approx(
         [
             0.0,
@@ -194,6 +195,10 @@ def test_il_arbitrary_poi():
 
     (x, y) = ils.get_il(40.0, "V")
     assert np.linalg.norm(y) > 0
+    # The nearest result station is 39.9 m. Keep the original 0.05 m
+    # marching grid's ordinate at the shear jump (main, 329aa6e).
+    assert x[798] == pytest.approx(39.9)
+    assert y[798] == pytest.approx(0.8877481428571427)
 
     # Also verify at support locations
     (x, y) = ils.get_il(30.0, "M")
@@ -216,3 +221,87 @@ def test_discretization():
     ils.create_ils(step=0.1)
     (x, y) = ils.get_il(7.0, "M")
     assert np.linalg.norm(y) >= 5.7
+
+
+@pytest.mark.parametrize("step", [0.5, 0.6, 0.7, 0.3])
+def test_simple_span_end_reactions(step):
+    ils = cba.InfluenceLines([10.0], 1e8, [-1, 0] * 2)
+    ils.create_ils(step=step)
+    for support, expected in [(0.0, [1.0, 0.0]), (10.0, [0.0, 1.0])]:
+        x, reaction = ils.get_il(support, "R")
+        np.testing.assert_array_equal(x[[0, -1]], [0.0, 10.0])
+        np.testing.assert_allclose(reaction[[0, -1]], expected, atol=1e-12)
+
+
+def test_repeated_create_ils_replaces_the_grid():
+    ils = cba.InfluenceLines([10.0], 1e8, [-1, 0] * 2)
+    ils.create_ils(step=1.0)
+    old_x, old_eta = ils.get_il(5.0, "M")
+
+    ils.create_ils(step=1.0)
+    x, eta = ils.get_il(5.0, "M")
+    assert len(x) == len(eta)
+    np.testing.assert_array_equal(x, old_x)
+    np.testing.assert_array_equal(eta, old_eta)
+
+
+def test_decimal_step_dividing_span_preserves_grid_and_moments():
+    # 2.1 / 0.3 rounds just above seven in binary floating point.
+    # These mid-span moment ordinates are from the original uniform grid.
+    ils = cba.InfluenceLines([2.1], 1e8, [-1, 0] * 2)
+    ils.create_ils(step=0.3)
+    x, moment = ils.get_il(1.05, "M")
+    np.testing.assert_allclose(x, np.arange(8) * 0.3, atol=1e-14, rtol=0)
+    np.testing.assert_allclose(moment, [0, 0.15, 0.3, 0.45, 0.45, 0.3, 0.15, 0])
+
+
+@pytest.mark.parametrize("step", [0.3, None, 150.0])
+def test_all_nodes_on_member_grids(step):
+    lengths = [40.0, 50.0, 40.0]
+    nodes = [0.0, 40.0, 90.0, 130.0]
+    ils = cba.InfluenceLines(lengths, 1e8, [-1, 0] * 4)
+    ils.create_ils(step=step)
+    x = np.asarray(ils.pos)
+    assert x[0] == 0.0
+    assert x[-1] == x.max() == 130.0
+    assert np.all(np.diff(x) > 0)
+
+    max_step = 1.3 if step is None else step
+    for start, end, length in zip(nodes, nodes[1:], lengths):
+        intervals = int(np.ceil(length / max_step))
+        member_grid = x[(x >= start) & (x <= end)]
+        assert len(member_grid) == intervals + 1
+        np.testing.assert_allclose(np.diff(member_grid), length / intervals)
+
+    node_indices = np.searchsorted(x, nodes)
+    np.testing.assert_array_equal(x[node_indices], nodes)
+    for support, expected in zip(nodes, np.eye(4)):
+        _, reaction = ils.get_il(support, "R")
+        np.testing.assert_allclose(reaction[node_indices], expected, atol=1e-12)
+
+
+@pytest.mark.parametrize("step", [0.3, 0.7])
+def test_il_matches_direct_loads_at_and_around_interior_support(step):
+    lengths = [40.0, 50.0, 40.0]
+    supports = [-1, 0] * 4
+    ils = cba.InfluenceLines(lengths, 1e8, supports)
+    ils.create_ils(step=step)
+    x, moment = ils.get_il(65.0, "M")
+    _, reaction = ils.get_il(40.0, "R")
+    # get_il samples the nearest station in the requested member. These
+    # sections select the two member-end faces at the 40 m support.
+    _, left_shear = ils.get_il(39.99, "V")
+    _, right_shear = ils.get_il(40.01, "V")
+
+    # At the interior support, put the load at the start of the right member.
+    for position, member, offset in [(20.0, 1, 20.0), (40.0, 2, 0.0), (110.0, 3, 20.0)]:
+        direct = cba.BeamAnalysis(lengths, 1e8, supports)
+        direct.add_pl(member, 1.0, offset)
+        direct.analyze()
+        results = direct.beam_results
+        idx = np.abs(x - position).argmin()
+        assert x[idx] == pytest.approx(position, abs=1e-12, rel=0)
+        assert moment[idx] == pytest.approx(results.at(65.0)["M"], abs=1e-12)
+        assert reaction[idx] == pytest.approx(results.R[1], abs=1e-12)
+        assert left_shear[idx] == pytest.approx(results.vRes[0].V[-2], abs=1e-12)
+        assert right_shear[idx] == pytest.approx(results.vRes[1].V[1], abs=1e-12)

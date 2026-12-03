@@ -5,6 +5,9 @@
 ### Features
 - `VehicleLibrary.AU.get_la_rail` and `get_300la` accept a vector of centre-to-centre spacings between successive axle groups (12–20 m each). With a vector, the group count can be inferred. A scalar still applies the same spacing throughout the train.
 
+### Fixed
+- `InfluenceLines.create_ils` includes every member end exactly once and uses the requested step as a maximum spacing. Repeated calls replace both the load positions and the influence ordinates.
+
 ## 1.0.2 — 2026-09-05
 
 ### Fixed
