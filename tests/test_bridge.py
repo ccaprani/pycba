@@ -139,8 +139,12 @@ def test_make_train():
     for e in envs:
         envenv.augment(e)
 
+    # The reaction at the far end has a 12 t trailer axle on the support (first
+    # train, front axle at 94.3 m).  Before positions were snapped onto the
+    # nodes of the beam (``AnalysisOptions.tol``), round-off in the axle
+    # coordinate left that axle off the beam and the value was 694.89625861.
     assert envenv.Rmaxval == pytest.approx(
-        [708.09969787, 1606.84763766, 694.89625861], abs=1e-6
+        [708.09969787, 1606.84763766, 700.79161013], abs=1e-6
     )
     assert envenv.Rminval == pytest.approx([-41.9197831, 0.0, -47.23971016], abs=1e-6)
 

@@ -3,14 +3,14 @@ PyCBA - Beam Results module
 """
 
 from __future__ import annotations  # https://bit.ly/3KYiL2o
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy import integrate
 from .beam import Beam
 from .section import SectionEI
 from .types import MemberResults
-from .load import LoadMaMb, LoadCNL, LoadIC
+from .load import LoadMaMb, LoadCNL, LoadIC, LoadPL, LoadML
 from copy import deepcopy
 
 
@@ -21,6 +21,22 @@ from copy import deepcopy
 # sits exactly at the section, since ``np.heaviside(0) == 0`` would otherwise
 # return only the left-hand limit at a coincident station.
 _SHEAR_POINT_REL_OFFSET = 1e-9
+
+
+def _constant_rigidity(rigidity) -> Optional[float]:
+    """
+    The value of a rigidity (``EI`` or ``GAv``) that is the same all along a
+    member: a scalar, or a :class:`~pycba.section.SectionEI` whose pieces are
+    all constant at exactly one value.  ``None`` for one that varies.
+    """
+    if not isinstance(rigidity, SectionEI):
+        return float(rigidity)
+    pieces = rigidity.pieces
+    if pieces and all(p.degree == 0 for p in pieces):
+        values = {float(p.coeffs[-1]) for p in pieces}
+        if len(values) == 1:
+            return values.pop()
+    return None
 
 
 def _shear_point_offset(L: float) -> float:
@@ -41,6 +57,8 @@ class BeamResults:
         npts: int = 100,
         rs: np.ndarray = None,
         shear_points: Optional[Dict[int, np.ndarray]] = None,
+        support_shear: str = "reaction",
+        tol: float = 1e-9,
     ):
         """
         Initialize member results from global results
@@ -64,12 +82,25 @@ class BeamResults:
             section is sampled by a station pair straddling it, so the shear is
             recovered just-left and just-right of the section.  The default
             (``None``) leaves the uniform evaluation grid bit-for-bit unchanged.
+        support_shear : {"reaction", "span"}, optional
+            The shear reported at a member end on a vertical support when a
+            point load sits on the support (within ``tol``): ``"reaction"``
+            (default) includes the load, so the end shear of a simple end
+            support equals the reaction; ``"span"`` takes the shear on the span
+            side of the load.  See :class:`pycba.options.AnalysisOptions`.
+        tol : float, optional
+            The distance from a member end within which a point load is taken
+            to sit on the node.  The default is ``1e-9``.
 
         Returns
         -------
         None.
         """
+        if support_shear not in ("reaction", "span"):
+            raise ValueError("support_shear must be 'reaction' or 'span'")
         self.npts = npts
+        self.support_shear = support_shear
+        self.tol = tol
         self.shear_points = shear_points or {}
         self.vRes = self._member_analysis(beam, d)
         self.D = d  # nodal displacements
@@ -132,6 +163,12 @@ class BeamResults:
 
         vRes = []
         sumL = 0
+        self._node_P = self._point_loads_on_nodes(beam)
+        # The loads of each member, in the order they were given.
+        self._mbr_loads = [[] for _ in range(beam.no_spans)]
+        for load in beam._loads:
+            if 0 <= load.i_span < beam.no_spans:
+                self._mbr_loads[load.i_span].append(load)
         for i in range(beam.no_spans):
             kb = beam.get_span_k(i)
             dof_i = 2 * i
@@ -182,8 +219,16 @@ class BeamResults:
         # their exact Euler-Bernoulli diagrams.
         mbr_kf = getattr(beam, "mbr_kf", [])
         if i_span < len(mbr_kf) and mbr_kf[i_span] is not None:
-            loads = [ld for ld in beam._loads if ld.i_span == i_span]
-            return beam._foundation(i_span).recover(d, loads, self.npts)
+            fdn = beam._foundation(i_span)
+            res = fdn.recover(d, self._mbr_loads[i_span], self.npts)
+            V_in = self._shear_inside_member(
+                i_span,
+                res,
+                L,
+                past_right_end=lambda a: fdn.right_end_station_is_past(a, self.npts),
+            )
+            self._set_support_shear(beam, i_span, res, V_in)
+            return res
 
         dx = L / self.npts
         xr = dx * np.arange(0, self.npts + 1)  # uniform interior stations [0, L]
@@ -225,9 +270,7 @@ class BeamResults:
         Ma = 0
         Mb = 0
         kappa_imp = np.zeros_like(x)
-        for load in beam._loads:
-            if load.i_span != i_span:
-                continue
+        for load in self._mbr_loads[i_span]:
             res += load.get_mbr_results(x, L)
             cnl = load.get_cnl(L, etype)
             Ma += cnl.Ma
@@ -244,6 +287,13 @@ class BeamResults:
             curv = res.M / EI
         curv = curv + kappa_imp
 
+        # The shear inside the member at its two end stations: a point load
+        # that sits on an end of the member is not in it.  This is the shear
+        # of the shear strain below; the shear reported at a support follows
+        # the ``support_shear`` convention and is set once the deflections
+        # have been integrated.
+        V_in = self._shear_inside_member(i_span, res, L)
+
         # Shear-deformable (Timoshenko) member: the rotation reported (and used
         # as the integration constant) is the *cross-section* rotation ``psi``;
         # the slope of the deflected shape is ``psi + gamma`` with the shear
@@ -254,9 +304,14 @@ class BeamResults:
             GAv_x = GAv(x[1:-1]) if isinstance(GAv, SectionEI) else GAv
             # PyCBA's shear sign is opposite to the (dw/dx = psi + gamma)
             # convention, so the shear slope enters with a leading minus.
-            gamma = -res.V[1:-1] / GAv_x
+            gamma = -V_in[1:-1] / GAv_x
+            # The trapezoidal rule is exact for the shear strain of the
+            # distributed loads, but not across the step at a point load
+            # within the member; D_step is the difference.
+            D_step = self._shear_step_deflection(i_span, x[1:-1], L, GAv_x)
         else:
             gamma = 0.0
+            D_step = None
 
         # Shear deformation forces the boundary-condition integration for a
         # released member (the closed-form rotation correction is
@@ -266,27 +321,40 @@ class BeamResults:
             isinstance(EI, SectionEI) or np.any(kappa_imp != 0.0) or GAv is not None
         )
 
-        # Provisional cross-section rotation from the bending curvature.
-        psi_prov = integrate.cumulative_trapezoid(curv[1:-1], initial=0, **int_kw)
+        # A prismatic member with no imposed curvature has its rotation and
+        # deflection in closed form: each load (and the pair of end moments)
+        # carries those of a simple span, which ``res`` has superposed, and the
+        # member adds the chord between the deflections of its two nodes.
+        # Nothing is integrated for the bending, so the deflection at the far
+        # node is the nodal value whatever the number of stations.
+        EI_const = _constant_rigidity(EI)
+        closed_form = EI_const is not None and not np.any(kappa_imp != 0.0)
 
-        if etype > 1 and use_bc:
-            # Recover the i-end rotation from the kinematic BC D(L) = d[2],
-            # valid for any EI(x), GAv(x) and curvature field.
-            slope_prov = psi_prov + gamma
-            D_prov = integrate.cumulative_trapezoid(slope_prov, initial=0, **int_kw)
-            psi_i = (d[2] - d[0] - D_prov[-1]) / L
-            psi = psi_prov + psi_i
-        elif etype > 1:
-            # Euler–Bernoulli closed-form release correction (no shear).
-            theta = (d[2] - d[0]) / L
-            phi = (L / (3 * EI)) * (-(f[1] - 0.5 * f[3]) + (Ma - 0.5 * Mb))
-            psi = psi_prov + (theta - phi)
+        if closed_form:
+            xs = x[1:-1]
+            GAv_const = None if GAv is None else _constant_rigidity(GAv)
+            if GAv is None:
+                D_shear, D_shear_end = 0.0, 0.0
+            elif GAv_const is None:
+                # Shear deflection: the shear strain integrated from the left
+                # end, exactly across the point loads.
+                D_shear = integrate.cumulative_trapezoid(gamma, initial=0, **int_kw)
+                if D_step is not None:
+                    D_shear = D_shear + D_step
+                D_shear_end = D_shear[-1]
+            else:
+                # Constant shear rigidity: the integral of the shear is the
+                # change in moment, less the steps of any applied moments.
+                D_shear = -self._moment_less_steps(i_span, res, L) / GAv_const
+                D_shear_end = D_shear[-1]
+            # Rigid-body rotation that closes the deflection on the far node.
+            chord = (d[2] - d[0] - D_shear_end) / L
+            psi = res.R[1:-1] / EI_const + chord
+            D = res.D[1:-1] / EI_const + chord * xs + d[0] + D_shear
         else:
-            # No release: the i-end cross-section rotation is the nodal DOF.
-            psi = psi_prov + d[1]
-
-        slope = psi + gamma
-        D = integrate.cumulative_trapezoid(slope, initial=0, **int_kw) + d[0]
+            psi, D = self._integrate_curvature(
+                curv, gamma, D_step, int_kw, etype, use_bc, d, f, L, EI, Ma, Mb
+            )
 
         res.R[1:-1] = psi
         res.D[1:-1] = D
@@ -303,7 +371,188 @@ class BeamResults:
         res.D[0] = D[0]
         res.D[-1] = D[-1]
 
+        self._set_support_shear(beam, i_span, res, V_in)
+
         return res
+
+    @staticmethod
+    def _integrate_curvature(
+        curv, gamma, D_step, int_kw, etype, use_bc, d, f, L, EI, Ma, Mb
+    ):
+        """
+        Rotation and deflection at the stations of a member by integration of
+        its curvature (and shear strain): the path for a member whose flexural
+        rigidity varies along it, or that has an imposed curvature.  The
+        trapezoidal rule leaves an error of the order of the square of the
+        station spacing.
+        """
+        # Provisional cross-section rotation from the bending curvature.
+        psi_prov = integrate.cumulative_trapezoid(curv[1:-1], initial=0, **int_kw)
+
+        if etype > 1 and use_bc:
+            # Recover the i-end rotation from the kinematic BC D(L) = d[2],
+            # valid for any EI(x), GAv(x) and curvature field.
+            slope_prov = psi_prov + gamma
+            D_prov = integrate.cumulative_trapezoid(slope_prov, initial=0, **int_kw)
+            if D_step is not None:
+                D_prov = D_prov + D_step
+            psi_i = (d[2] - d[0] - D_prov[-1]) / L
+            psi = psi_prov + psi_i
+        elif etype > 1:
+            # Euler–Bernoulli closed-form release correction (no shear).
+            theta = (d[2] - d[0]) / L
+            phi = (L / (3 * EI)) * (-(f[1] - 0.5 * f[3]) + (Ma - 0.5 * Mb))
+            psi = psi_prov + (theta - phi)
+        else:
+            # No release: the i-end cross-section rotation is the nodal DOF.
+            psi = psi_prov + d[1]
+
+        slope = psi + gamma
+        D = integrate.cumulative_trapezoid(slope, initial=0, **int_kw) + d[0]
+        if D_step is not None:
+            D = D + D_step
+        return psi, D
+
+    def _point_loads_on_nodes(self, beam: Beam) -> Dict[int, float]:
+        """
+        The total point load that sits on each node of the beam (within
+        ``tol``), from the members on either side of it, by node index.
+        """
+        tol = self.tol
+        node_P: Dict[int, float] = {}
+        for load in beam._loads:
+            if not isinstance(load, LoadPL):
+                continue
+            if abs(load.a) <= tol:
+                node = load.i_span
+            elif abs(load.a - beam.mbr_lengths[load.i_span]) <= tol:
+                node = load.i_span + 1
+            else:
+                continue
+            node_P[node] = node_P.get(node, 0.0) + load.P
+        return node_P
+
+    def _moment_less_steps(
+        self, i_span: int, res: MemberResults, L: float
+    ) -> np.ndarray:
+        """
+        The integral of the shear from the left end of the member to each of
+        its stations: the moment there less the moment at the left end, with
+        the step of each applied moment load taken out (a moment load steps
+        the moment and leaves the shear as it is).
+        """
+        xs = res.x[1:-1]
+        M = res.M[1:-1].copy()
+        for load in self._mbr_loads[i_span]:
+            if isinstance(load, LoadML):
+                # The step as LoadML.get_mbr_results evaluates it.
+                at_step = 1.0 if load.a == 0 else 0.0 if load.a == L else 0.5
+                M += load.M * load.H(xs - load.a, at_step)
+        return M - M[0]
+
+    def _shear_step_deflection(
+        self, i_span: int, xs: np.ndarray, L: float, GAv_x
+    ) -> Optional[np.ndarray]:
+        """
+        The part of the shear deflection of a shear-deformable member that the
+        trapezoidal integration of the shear strain misses at the point loads
+        within the member, at the stations ``xs``.
+
+        A point load ``P`` at ``a`` steps the shear strain by ``P/GAv``.  Over
+        the interval of stations ``[x_k, x_k+1]`` that holds the load the
+        trapezoidal rule takes the step over half the interval; it acts over
+        ``x_k+1 - a``.  The difference is carried by every station beyond the
+        load.  Returns ``None`` where no point load lies within the member, so
+        that such a member is integrated as before.
+        """
+        tol = self.tol
+        D_step = None
+        for load in self._mbr_loads[i_span]:
+            if not isinstance(load, LoadPL):
+                continue
+            a = load.a
+            if a <= tol or a >= L - tol:
+                continue  # on an end of the member: not in its shear strain
+            k = int(np.searchsorted(xs, a, side="right")) - 1
+            if k < 0 or k + 1 >= len(xs):
+                continue
+            GAv_a = GAv_x[k + 1] if np.ndim(GAv_x) else GAv_x
+            step = (load.P / GAv_a) * ((xs[k + 1] - a) - 0.5 * (xs[k + 1] - xs[k]))
+            if D_step is None:
+                D_step = np.zeros(len(xs))
+            D_step[k + 1 :] += step
+        return D_step
+
+    def _shear_inside_member(
+        self,
+        i_span: int,
+        res: MemberResults,
+        L: float,
+        past_right_end: Optional[Callable[[float], bool]] = None,
+    ) -> np.ndarray:
+        """
+        The member shear with its two end stations on the member side of any
+        point load that sits on an end of the member (within ``tol``).
+
+        The closed-form shear of a point load is ``Va - P*H(x - a)`` with
+        ``H(0) = 0``: the value on the left of the load at a station that
+        coincides with it.  For a load on the left end of its member that is
+        the value outside the member, which includes the load.  Returns
+        ``res.V`` itself where no point load sits on an end of the member.
+
+        The stations of a member are padded: index 1 is the station at its
+        left end and index -2 the station at its right end.  ``past_right_end``
+        says whether the right-end station lies beyond a load at ``a`` for a
+        member that is recovered in sub-elements (a Winkler foundation member),
+        whose comparison is made in the coordinates of a sub-element.
+        """
+        tol = self.tol
+        V_in = res.V
+        for load in self._mbr_loads[i_span]:
+            if not isinstance(load, LoadPL):
+                continue
+            if abs(load.a) <= tol:
+                # Left end: inside the member the load has been taken off.
+                i_stn, change = 1, -load.P
+                wrong_side = not (res.x[1] - load.a) > 0.0
+            elif abs(load.a - L) <= tol:
+                # Right end: inside the member the load has not been taken off.
+                i_stn, change = -2, load.P
+                if past_right_end is not None:
+                    wrong_side = past_right_end(load.a)
+                else:
+                    wrong_side = (res.x[-2] - load.a) > 0.0
+            else:
+                continue
+            if wrong_side:
+                if V_in is res.V:
+                    V_in = res.V.copy()
+                V_in[i_stn] += change
+        return V_in
+
+    def _set_support_shear(
+        self, beam: Beam, i_span: int, res: MemberResults, V_in: np.ndarray
+    ) -> None:
+        """
+        Set the shear at the end stations of a member that are on a vertical
+        support with a point load on it, by the ``support_shear`` convention.
+
+        ``"span"`` reports the shear inside the member (``V_in``): the load is
+        not in it.  ``"reaction"`` adds the load on the support to the end
+        shear of each member that meets there, which is the limit of that end
+        shear as the load approaches the support along the member.  The total
+        load on the node is used, whichever of the adjacent members holds it.
+        An end of the member with no vertical support, or with no point load on
+        it, keeps the closed-form value.
+        """
+        restraints = beam.restraints
+        for node, i_stn, sign in ((i_span, 1, 1.0), (i_span + 1, -2, -1.0)):
+            P = self._node_P.get(node)
+            if P is None or restraints[2 * node] == 0:
+                continue
+            res.V[i_stn] = V_in[i_stn]
+            if self.support_shear == "reaction":
+                res.V[i_stn] += sign * P
 
     def at(self, x: float, attrs: Tuple[str, ...] = ("M", "V", "R", "D")) -> Dict:
         """

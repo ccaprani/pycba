@@ -293,9 +293,10 @@ def test_2span_load_wrappers():
 
     dmax = max(beam_analysis.beam_results.results.D)
     dmin = min(beam_analysis.beam_results.results.D)
-    assert [dmax, dmin] == pytest.approx(
-        [0.00011753212898873195, -0.0023044064201367506]
-    )
+    # Closed-form values at the stations.  (Integration of the curvature by
+    # the trapezoidal rule gave 0.000117532 and -0.002304406 at 100 points and
+    # tends to these values as the number of points grows.)
+    assert [dmax, dmin] == pytest.approx([0.0001174421393618293, -0.002304508957635789])
 
 
 def test_2span_pl_ml_fixed():

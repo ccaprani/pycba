@@ -1,6 +1,7 @@
 """
 PyCBA - Beam Class definition
 """
+from bisect import bisect_left, bisect_right
 from typing import Optional, Sequence, Union
 import numpy as np
 from scipy import integrate
@@ -106,6 +107,10 @@ class Beam:
         self._loads = []
         self.LM = []
         self._terminal_coords = [0.0]
+        # Geometric tolerance (absolute length) within which a position is
+        # taken to be on a node of the beam; see ``get_local_span_coords``.  A
+        # ``BeamAnalysis`` keeps this equal to its ``options.tol``.
+        self.tol = 1e-9
         # Bumped on any change to the *structure* (geometry, rigidity,
         # restraints, prescribed displacements) so a cached stability check can
         # be invalidated.  Load changes deliberately do not bump it.
@@ -512,18 +517,40 @@ class Beam:
         Returns
         -------
         ispan : int
-            The index (1-based) of the span in which the point of interest falls
+            The index (0-based) of the member in which the point of interest
+            falls, or ``-1`` if the point is off the beam.  A point on a node
+            between two members is given to the member on its right.
         pos_in_span : float
             The local coordinate along the member of the point of interest
 
+        Notes
+        -----
+        A position within the tolerance ``self.tol`` (an absolute length,
+        default ``1e-9``) of a node is snapped onto the nearest node, and a
+        position up to ``tol`` beyond either end of the beam is taken to be on
+        the end.
+        A load that is meant to sit on a support is then placed on it whatever
+        the floating-point round-off of its coordinate.  With ``tol = 0`` the
+        comparison is strict and nothing is snapped.
         """
-        if pos < 0.0 or pos > self.length:
+        tol = self.tol
+        if pos < -tol or pos > self.length + tol:
             return -1, 0
-        try:
-            ispan = next(i - 1 for i, x in enumerate(self._terminal_coords) if x > pos)
-        except StopIteration:  # at the end of the beam
-            ispan = self._no_spans - 1
-        pos_in_span = pos - self._terminal_coords[ispan]
+        nodes = self._terminal_coords
+        if tol > 0.0:
+            # The nearest node is one of the two either side of the position.
+            i = bisect_left(nodes, pos)
+            nearest, gap = None, tol
+            for j in (i - 1, i):
+                if 0 <= j < len(nodes) and abs(pos - nodes[j]) <= gap:
+                    if nearest is None or abs(pos - nodes[j]) < gap:
+                        nearest, gap = j, abs(pos - nodes[j])
+            if nearest is not None:
+                pos = float(nodes[nearest])
+        # The member that starts at or before the position; the last member
+        # for a position at the end of the beam.
+        ispan = min(bisect_right(nodes, pos) - 1, self._no_spans - 1)
+        pos_in_span = pos - nodes[ispan]
 
         return ispan, pos_in_span
 
