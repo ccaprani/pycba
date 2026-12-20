@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -27,16 +26,17 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=1ed6394b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
@@ -51,6 +51,7 @@
     <link rel="next" title="References" href="references.html" />
     <link rel="prev" title="pycba.utils.supports_to_R" href="gen/pycba.utils.supports_to_R.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="1.0.2" />
   
@@ -100,7 +101,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -169,7 +170,7 @@
 
 
 <li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
     Theoretical Basis
   </a>
 </li>
@@ -192,7 +193,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -203,15 +204,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -248,7 +249,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -257,7 +258,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -271,7 +272,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -316,7 +317,7 @@
 
 
 <li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
     Theoretical Basis
   </a>
 </li>
@@ -341,15 +342,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -384,7 +385,7 @@
   </div>
   
     <div class="sidebar-primary-items__start sidebar-primary__section">
-        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
   <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
     <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
   </svg>
@@ -432,7 +433,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Theoretical Basis</span></li>
@@ -452,8 +453,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="theoretical-basis">
-<span id="theory"></span><h1>Theoretical Basis<a class="headerlink" href="#theoretical-basis" title="Link to this heading">#</a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="theory">
+<span id="theoretical-basis"></span><h1>Theoretical Basis<a class="headerlink" href="#theory" title="Link to this heading">#</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">PyCBA</span></code> analyses continuous beams by the <strong>matrix (direct) stiffness
 method</strong> — the standard displacement-based formulation of linear structural
 analysis
@@ -515,10 +516,8 @@ upward</strong>.</p></li>
 and a rotation <span class="math notranslate nohighlight">\(\theta\)</span> — so a single element with end nodes <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(j\)</span> has the
 four local DOF, ordered</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{d}^{(e)} =
-\begin{bmatrix} v_i &amp; \theta_i &amp; v_j &amp; \theta_j \end{bmatrix}^{\mathsf T},
-\]</div>
+\[\mathbf{d}^{(e)} =
+\begin{bmatrix} v_i &amp; \theta_i &amp; v_j &amp; \theta_j \end{bmatrix}^{\mathsf T},\]</div>
 <p>and a conjugate force vector <span class="math notranslate nohighlight">\(\mathbf{f}^{(e)} = [\,V_i,\;M_i,\;V_j,\;M_j\,]^{\mathsf T}\)</span>
 of end shears and moments. This is the classical Hermitian beam element of the
 matrix stiffness method
@@ -536,25 +535,21 @@ giving <span class="math notranslate nohighlight">\(v(x)\)</span> as a cubic. Us
 <span class="math notranslate nohighlight">\(\mathbf{N}(x)\)</span> that interpolate the four end DOF, the element stiffness matrix
 follows from the strain-energy (virtual-work) integral</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{k}^{(e)} = \int_0^L EI\,\mathbf{B}(x)^{\mathsf T}\mathbf{B}(x)\,dx,
+\[\mathbf{k}^{(e)} = \int_0^L EI\,\mathbf{B}(x)^{\mathsf T}\mathbf{B}(x)\,dx,
 \qquad
-\mathbf{B}(x) = \mathbf{N}''(x),
-\]</div>
+\mathbf{B}(x) = \mathbf{N}''(x),\]</div>
 <p>which, for constant <span class="math notranslate nohighlight">\(EI\)</span>, evaluates to the well-known <span class="math notranslate nohighlight">\(4\times4\)</span> matrix
 (<a class="reference internal" href="references.html#ref-przemieniecki-1968"><span class="std std-ref">Przemieniecki, 1968</span></a>;
 <a class="reference internal" href="references.html#ref-cook-2001"><span class="std std-ref">Cook et al., 2001</span></a>). In <code class="docutils literal notranslate"><span class="pre">PyCBA</span></code>’s DOF order and
 sign convention (implemented in <a class="reference internal" href="gen/pycba.beam.Beam.html#pycba.beam.Beam.k_FF" title="pycba.beam.Beam.k_FF"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.beam.Beam.k_FF()</span></code></a>):</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\mathbf{k}_{\text{FF}} = \frac{EI}{L^3}
+\[\begin{split}\mathbf{k}_{\text{FF}} = \frac{EI}{L^3}
 \begin{bmatrix}
 12 &amp; 6L &amp; -12 &amp; 6L \\
 6L &amp; 4L^2 &amp; -6L &amp; 2L^2 \\
 -12 &amp; -6L &amp; 12 &amp; -6L \\
 6L &amp; 2L^2 &amp; -6L &amp; 4L^2
-\end{bmatrix}.
-\end{split}\]</div>
+\end{bmatrix}.\end{split}\]</div>
 <p>This is the <strong>fixed–fixed</strong> (Type 1, the default) element: both ends transmit
 moment. The matrix is symmetric and positive semi-definite — it has a
 two-dimensional null space corresponding to the rigid-body translation and
@@ -606,33 +601,27 @@ element these condensations have the closed forms below (with the released
 rotational rows and columns zeroed).</p>
 <p><strong>Type 2 — Fixed–Pinned</strong> (pin at the <span class="math notranslate nohighlight">\(j\)</span>-end), <a class="reference internal" href="gen/pycba.beam.Beam.html#pycba.beam.Beam.k_FP" title="pycba.beam.Beam.k_FP"><code class="xref py py-meth docutils literal notranslate"><span class="pre">k_FP()</span></code></a>:</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\mathbf{k}_{\text{FP}} = \frac{3EI}{L^3}
+\[\begin{split}\mathbf{k}_{\text{FP}} = \frac{3EI}{L^3}
 \begin{bmatrix}
 1 &amp; L &amp; -1 &amp; 0 \\
 L &amp; L^2 &amp; -L &amp; 0 \\
 -1 &amp; -L &amp; 1 &amp; 0 \\
 0 &amp; 0 &amp; 0 &amp; 0
-\end{bmatrix}.
-\end{split}\]</div>
+\end{bmatrix}.\end{split}\]</div>
 <p><strong>Type 3 — Pinned–Fixed</strong> (pin at the <span class="math notranslate nohighlight">\(i\)</span>-end), <a class="reference internal" href="gen/pycba.beam.Beam.html#pycba.beam.Beam.k_PF" title="pycba.beam.Beam.k_PF"><code class="xref py py-meth docutils literal notranslate"><span class="pre">k_PF()</span></code></a>:</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\mathbf{k}_{\text{PF}} = \frac{3EI}{L^3}
+\[\begin{split}\mathbf{k}_{\text{PF}} = \frac{3EI}{L^3}
 \begin{bmatrix}
 1 &amp; 0 &amp; -1 &amp; L \\
 0 &amp; 0 &amp; 0 &amp; 0 \\
 -1 &amp; 0 &amp; 1 &amp; -L \\
 L &amp; 0 &amp; -L &amp; L^2
-\end{bmatrix}.
-\end{split}\]</div>
+\end{bmatrix}.\end{split}\]</div>
 <p><strong>Type 4 — Pinned–Pinned</strong> (pin at both ends), <a class="reference internal" href="gen/pycba.beam.Beam.html#pycba.beam.Beam.k_PP" title="pycba.beam.Beam.k_PP"><code class="xref py py-meth docutils literal notranslate"><span class="pre">k_PP()</span></code></a>:
 with no moment transmitted at either end the element has no transverse bending
 stiffness, so</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{k}_{\text{PP}} = \mathbf{0}_{4\times4}.
-\]</div>
+\[\mathbf{k}_{\text{PP}} = \mathbf{0}_{4\times4}.\]</div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>A moment release models an internal hinge <em>within</em> the elements, not a support
@@ -659,25 +648,19 @@ idiom tabulated in the PCA
 <p>Release the span to a simply-supported beam and apply unit moments at each end.
 The resulting (linear) unit-moment diagrams are</p>
 <div class="math notranslate nohighlight">
-\[
-m_i(x) = 1 - \frac{x}{L}, \qquad m_j(x) = -\frac{x}{L},
-\]</div>
+\[m_i(x) = 1 - \frac{x}{L}, \qquad m_j(x) = -\frac{x}{L},\]</div>
 <p>where the sign of <span class="math notranslate nohighlight">\(m_j\)</span> carries the counter-clockwise-positive nodal-moment
 convention used throughout (so that the formulation reproduces
 <span class="math notranslate nohighlight">\(\mathbf{k}_{\text{FF}}\)</span> exactly in the constant-<span class="math notranslate nohighlight">\(EI\)</span> limit). By the unit-load
 theorem the <span class="math notranslate nohighlight">\(2\times2\)</span> end-rotation <strong>flexibility</strong> about the two end DOF is</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\mathbf{F} =
+\[\begin{split}\mathbf{F} =
 \begin{bmatrix} f_{ii} &amp; f_{ij} \\ f_{ij} &amp; f_{jj} \end{bmatrix},
 \qquad
-f_{pq} = \int_0^L \frac{m_p(x)\,m_q(x)}{EI(x)}\,dx,
-\end{split}\]</div>
+f_{pq} = \int_0^L \frac{m_p(x)\,m_q(x)}{EI(x)}\,dx,\end{split}\]</div>
 <p>and the end <strong>moment–rotation stiffness</strong> is its inverse,</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{K}_\theta = \mathbf{F}^{-1}
-\]</div>
+\[\mathbf{K}_\theta = \mathbf{F}^{-1}\]</div>
 <p>(implemented in <a class="reference internal" href="gen/pycba.beam.Beam.html#pycba.beam.Beam.k_theta" title="pycba.beam.Beam.k_theta"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.beam.Beam.k_theta()</span></code></a>). The diagonal terms of
 <span class="math notranslate nohighlight">\(\mathbf{K}_\theta\)</span> are the rotational <em>stiffness factors</em> (end moment per unit
 rotation, far end fixed), and the off-diagonal term yields the <em>carry-over
@@ -688,18 +671,14 @@ rotations to the four nodal DOF, removing the rigid-body chord rotation
 <span class="math notranslate nohighlight">\(\psi = (v_j - v_i)/L\)</span>. With the kinematic transformation
 <span class="math notranslate nohighlight">\([\theta_i,\;\theta_j]^{\mathsf T} = \mathbf{T}\,\mathbf{d}^{(e)}\)</span> where</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\mathbf{T} =
+\[\begin{split}\mathbf{T} =
 \begin{bmatrix}
 1/L &amp; 1 &amp; -1/L &amp; 0 \\
 1/L &amp; 0 &amp; -1/L &amp; 1
-\end{bmatrix},
-\end{split}\]</div>
+\end{bmatrix},\end{split}\]</div>
 <p>the element stiffness is</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{k}^{(e)} = \mathbf{T}^{\mathsf T}\,\mathbf{K}_\theta\,\mathbf{T}.
-\]</div>
+\[\mathbf{k}^{(e)} = \mathbf{T}^{\mathsf T}\,\mathbf{K}_\theta\,\mathbf{T}.\]</div>
 <p>The end shears emerge automatically as <span class="math notranslate nohighlight">\((M_i + M_j)/L\)</span> from this transformation,
 matching <code class="docutils literal notranslate"><span class="pre">PyCBA</span></code>’s DOF order and sign convention. Moment releases (types 2–4)
 are then imposed by the <strong>same static condensation</strong> of the released rotational
@@ -720,17 +699,15 @@ prismatic limit) reproduces the closed-form <span class="math notranslate nohigh
 above to machine precision. Scalar (prismatic) and <code class="docutils literal notranslate"><span class="pre">SectionEI</span></code> (non-prismatic)
 members may be freely mixed in one beam.</p>
 </section>
-<section id="timoshenko-shear-deformable-elements">
-<span id="theory-timoshenko"></span><h3>Timoshenko (shear-deformable) elements<a class="headerlink" href="#timoshenko-shear-deformable-elements" title="Link to this heading">#</a></h3>
+<section id="theory-timoshenko">
+<span id="timoshenko-shear-deformable-elements"></span><h3>Timoshenko (shear-deformable) elements<a class="headerlink" href="#theory-timoshenko" title="Link to this heading">#</a></h3>
 <p>A <strong>Timoshenko</strong> member augments the bending deformation with a transverse
 <strong>shear deformation</strong> (<a class="reference internal" href="references.html#ref-timoshenko-1921"><span class="std std-ref">Timoshenko, 1921</span></a>): the cross
 section rotates by <span class="math notranslate nohighlight">\(\psi(x)\)</span>, which is no longer constrained to remain normal to
 the deflected axis, and the difference between the axis slope and the section
 rotation is the shear strain</p>
 <div class="math notranslate nohighlight">
-\[
-\gamma = \frac{dw}{dx} - \psi = \frac{V}{GA_v},
-\]</div>
+\[\gamma = \frac{dw}{dx} - \psi = \frac{V}{GA_v},\]</div>
 <p>where <span class="math notranslate nohighlight">\(GA_v\)</span> is the transverse <strong>shear rigidity</strong> (<span class="math notranslate nohighlight">\(A_v = kA\)</span> the shear area,
 with <span class="math notranslate nohighlight">\(k\)</span> the cross-section shear coefficient,
 <a class="reference internal" href="references.html#ref-cowper-1966"><span class="std std-ref">Cowper, 1966</span></a>). A member becomes a Timoshenko element purely
@@ -741,23 +718,19 @@ supports, reactions and the plotting layer are all inherited unchanged.</p>
 <p>For a prismatic member the element is parameterised by the dimensionless shear
 parameter</p>
 <div class="math notranslate nohighlight">
-\[
-\Phi = \frac{12\,EI}{GA_v\,L^2},
-\]</div>
+\[\Phi = \frac{12\,EI}{GA_v\,L^2},\]</div>
 <p>giving the locking-free two-node stiffness
 (<a class="reference internal" href="references.html#ref-friedman-kosmatka-1993"><span class="std std-ref">Friedman &amp; Kosmatka, 1993</span></a>;
 <a class="reference internal" href="references.html#ref-przemieniecki-1968"><span class="std std-ref">Przemieniecki, 1968</span></a>;
 <a class="reference internal" href="gen/pycba.beam.Beam.html#pycba.beam.Beam.k_FF_timo" title="pycba.beam.Beam.k_FF_timo"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.beam.Beam.k_FF_timo()</span></code></a>)</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\mathbf{k}_{\text{FF}} = \frac{EI}{(1+\Phi)L^3}
+\[\begin{split}\mathbf{k}_{\text{FF}} = \frac{EI}{(1+\Phi)L^3}
 \begin{bmatrix}
 12 &amp; 6L &amp; -12 &amp; 6L \\
 6L &amp; (4+\Phi)L^2 &amp; -6L &amp; (2-\Phi)L^2 \\
 -12 &amp; -6L &amp; 12 &amp; -6L \\
 6L &amp; (2-\Phi)L^2 &amp; -6L &amp; (4+\Phi)L^2
-\end{bmatrix}.
-\end{split}\]</div>
+\end{bmatrix}.\end{split}\]</div>
 <p>As <span class="math notranslate nohighlight">\(GA_v \to \infty\)</span> (slender member, <span class="math notranslate nohighlight">\(\Phi \to 0\)</span>) this reduces <strong>exactly</strong> to
 the Euler–Bernoulli <span class="math notranslate nohighlight">\(\mathbf{k}_{\text{FF}}\)</span> above, and member releases are
 imposed by the same static condensation used everywhere else.</p>
@@ -766,9 +739,7 @@ member, with one addition: applying unit end moments to the released span also
 produces a constant shear <span class="math notranslate nohighlight">\(v = -1/L\)</span> (the support reactions), so the shear
 strain energy adds the term</p>
 <div class="math notranslate nohighlight">
-\[
-\frac{1}{L^2}\int_0^L \frac{dx}{GA_v(x)}
-\]</div>
+\[\frac{1}{L^2}\int_0^L \frac{dx}{GA_v(x)}\]</div>
 <p>to <strong>every</strong> entry of the end-rotation flexibility <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> before inverting
 to <span class="math notranslate nohighlight">\(\mathbf{K}_\theta\)</span> (<code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.beam.Beam._timo_flexibility()</span></code>). For a
 constant <span class="math notranslate nohighlight">\(EI\)</span>/<span class="math notranslate nohighlight">\(GA_v\)</span> this reproduces the closed-form matrix above to machine
@@ -780,12 +751,10 @@ prismatic member the shear contribution to the released-span end rotations
 integrates to zero, so the Timoshenko fixed-end moments are the exact closed-form
 transform of the Euler–Bernoulli values,</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{bmatrix} M_a \\ M_b \end{bmatrix}_{\!T}
+\[\begin{split}\begin{bmatrix} M_a \\ M_b \end{bmatrix}_{\!T}
 = \frac{1}{2(1+\Phi)}
 \begin{bmatrix} 2+\Phi &amp; -\Phi \\ -\Phi &amp; 2+\Phi \end{bmatrix}
-\begin{bmatrix} M_a \\ M_b \end{bmatrix}_{\!EB}
-\end{split}\]</div>
+\begin{bmatrix} M_a \\ M_b \end{bmatrix}_{\!EB}\end{split}\]</div>
 <p>(<code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.beam.Beam._ref_timoshenko()</span></code>); for a variable <span class="math notranslate nohighlight">\(EI\)</span>/<span class="math notranslate nohighlight">\(GA_v\)</span> the end
 rotations (including the shear term) are obtained by the same breakpoint-aware
 integration. A symmetric load on a prismatic member therefore keeps its
@@ -862,12 +831,10 @@ other combinations raise a clear error.</p>
 <p>For an <span class="math notranslate nohighlight">\(N\)</span>-span beam there are <span class="math notranslate nohighlight">\(N+1\)</span> nodes and hence <span class="math notranslate nohighlight">\(2(N+1)\)</span> degrees of
 freedom. The global DOF vector is ordered node by node:</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{d} =
+\[\mathbf{d} =
 \begin{bmatrix}
 v_0 &amp; \theta_0 &amp; v_1 &amp; \theta_1 &amp; \cdots &amp; v_N &amp; \theta_N
-\end{bmatrix}^{\mathsf T}.
-\]</div>
+\end{bmatrix}^{\mathsf T}.\]</div>
 <p>The unrestricted global stiffness matrix <span class="math notranslate nohighlight">\(\mathbf{K}\)</span>, of size
 <span class="math notranslate nohighlight">\(2(N+1)\times2(N+1)\)</span>, is assembled by the <strong>direct stiffness method</strong>
 (<code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.analysis.BeamAnalysis._assemble()</span></code>). For span <span class="math notranslate nohighlight">\(m\)</span> (zero-indexed),
@@ -876,11 +843,9 @@ element DOF map to the global indices <span class="math notranslate nohighlight"
 <span class="math notranslate nohighlight">\(4\times4\)</span> element stiffness <span class="math notranslate nohighlight">\(\mathbf{k}^{(e)}\)</span> is overlapped (scatter-added)
 into <span class="math notranslate nohighlight">\(\mathbf{K}\)</span>:</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{K}_{[2m:2m+4],\,[2m:2m+4]}
+\[\mathbf{K}_{[2m:2m+4],\,[2m:2m+4]}
 \;\mathrel{+}=\;
-\mathbf{k}^{(e)}.
-\]</div>
+\mathbf{k}^{(e)}.\]</div>
 <p>Because adjacent spans share a node, the <span class="math notranslate nohighlight">\(2\times2\)</span> blocks of neighbouring
 elements overlap on the shared DOF; this overlap is precisely what enforces
 <strong>displacement compatibility</strong> (a single <span class="math notranslate nohighlight">\(v\)</span> and <span class="math notranslate nohighlight">\(\theta\)</span> per node) and <strong>nodal
@@ -894,9 +859,7 @@ spring on a <span class="math notranslate nohighlight">\(v\)</span>-DOF, or a ro
 restoring force <span class="math notranslate nohighlight">\(k_s u_i\)</span> at that DOF. It is added directly to the diagonal of
 the assembled matrix, <em>before</em> boundary conditions:</p>
 <div class="math notranslate nohighlight">
-\[
-K_{ii} \;\leftarrow\; K_{ii} + k_s.
-\]</div>
+\[K_{ii} \;\leftarrow\; K_{ii} + k_s.\]</div>
 <p>A spring DOF then remains a <strong>free unknown</strong> in the linear system — no row or
 column elimination is performed for it, unlike a rigid support. Adding the
 spring to the unrestricted matrix here is what later allows the spring force to
@@ -922,11 +885,9 @@ end shears <span class="math notranslate nohighlight">\(V_a, V_b\)</span> and en
 For a transverse distributed load <span class="math notranslate nohighlight">\(w(x)\)</span> these follow from the fixed-end
 influence integrals</p>
 <div class="math notranslate nohighlight">
-\[
-M_a = \frac{1}{L^2}\int_0^L w(x)\,x\,(L-x)^2\,dx,
+\[M_a = \frac{1}{L^2}\int_0^L w(x)\,x\,(L-x)^2\,dx,
 \qquad
-M_b = -\frac{1}{L^2}\int_0^L w(x)\,x^2\,(L-x)\,dx,
-\]</div>
+M_b = -\frac{1}{L^2}\int_0^L w(x)\,x^2\,(L-x)\,dx,\]</div>
 <p>with the end shears following from vertical and moment equilibrium of the
 clamped span. <code class="docutils literal notranslate"><span class="pre">PyCBA</span></code> implements the closed-form results of these integrals (and
 their point-load and applied-moment analogues) for each supported load type in
@@ -1002,9 +963,7 @@ simply-supported-equivalent fixed-end actions.</p>
 vector <span class="math notranslate nohighlight">\(\mathbf{f}\)</span> (<code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.analysis.BeamAnalysis._forces()</span></code>). The span
 contribution is <strong>subtracted</strong>:</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{f}_{[2m:2m+4]} \;\mathrel{-}=\; \mathbf{f}^{(e)}_{\text{ref}},
-\]</div>
+\[\mathbf{f}_{[2m:2m+4]} \;\mathrel{-}=\; \mathbf{f}^{(e)}_{\text{ref}},\]</div>
 <p>because the equivalent nodal loads applied to the structure are equal and
 opposite to the fixed-end <em>reactions</em> the clamped member exerts on the nodes.
 The resulting <span class="math notranslate nohighlight">\(\mathbf{f}\)</span> is the right-hand side of <span class="math notranslate nohighlight">\(\mathbf{K}\,\mathbf{d} =
@@ -1015,9 +974,7 @@ The resulting <span class="math notranslate nohighlight">\(\mathbf{f}\)</span> i
 <p>An <strong>imposed-curvature</strong> (or initial-strain) load applies a <em>free</em>, stress-free
 curvature field along a member,</p>
 <div class="math notranslate nohighlight">
-\[
-\kappa_{\text{imp}}(x) = \kappa_0 + \kappa_1 x + \kappa_2 x^2 + \dots,
-\]</div>
+\[\kappa_{\text{imp}}(x) = \kappa_0 + \kappa_1 x + \kappa_2 x^2 + \dots,\]</div>
 <p>specified by its polynomial coefficients (load Type 6, added with
 <a class="reference internal" href="gen/pycba.analysis.BeamAnalysis.html#pycba.analysis.BeamAnalysis.add_ic" title="pycba.analysis.BeamAnalysis.add_ic"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.analysis.BeamAnalysis.add_ic()</span></code></a>). It is the mechanism by which
 <code class="docutils literal notranslate"><span class="pre">PyCBA</span></code> (and downstream time-dependent tools) apply <strong>creep, shrinkage and
@@ -1035,22 +992,18 @@ gradient or differential settlement.</p>
 element. The primary (simply-supported) end rotations produced by the free
 curvature are</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\boldsymbol{\theta}_0 =
+\[\begin{split}\boldsymbol{\theta}_0 =
 \begin{bmatrix}
 \displaystyle\int_0^L m_i(x)\,\kappa_{\text{imp}}(x)\,dx \\[2mm]
 \displaystyle\int_0^L m_j(x)\,\kappa_{\text{imp}}(x)\,dx
 \end{bmatrix},
 \qquad
-m_i = 1 - \frac{x}{L}, \;\; m_j = -\frac{x}{L},
-\end{split}\]</div>
+m_i = 1 - \frac{x}{L}, \;\; m_j = -\frac{x}{L},\end{split}\]</div>
 <p>(the unit-moment diagrams), and the fixed-end moments follow from the
 moment–rotation stiffness,</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{bmatrix} M_a \\ M_b \end{bmatrix}
-= \mathbf{K}_\theta\,\boldsymbol{\theta}_0 ,
-\end{split}\]</div>
+\[\begin{split}\begin{bmatrix} M_a \\ M_b \end{bmatrix}
+= \mathbf{K}_\theta\,\boldsymbol{\theta}_0 ,\end{split}\]</div>
 <p>with the balancing end shears <span class="math notranslate nohighlight">\(V_a = (M_a + M_b)/L = -V_b\)</span> from equilibrium of
 the resulting couple (no transverse load is present). For a scalar <span class="math notranslate nohighlight">\(EI\)</span> the
 closed-form <span class="math notranslate nohighlight">\(\mathbf{K}_\theta = \dfrac{2EI}{L}\begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2
@@ -1070,8 +1023,8 @@ reaction).</p></li>
 <a class="reference internal" href="references.html#ref-ghali-2002"><span class="std std-ref">Ghali, Favre &amp; Elbadry (2002, §13.7)</span></a>.</p>
 </section>
 </section>
-<section id="stability-mechanism-detection">
-<span id="theory-stability"></span><h2>Stability / mechanism detection<a class="headerlink" href="#stability-mechanism-detection" title="Link to this heading">#</a></h2>
+<section id="theory-stability">
+<span id="stability-mechanism-detection"></span><h2>Stability / mechanism detection<a class="headerlink" href="#theory-stability" title="Link to this heading">#</a></h2>
 <p>If the restraints leave the structure under-supported, or an internal hinge is
 over-released, the structure is a <strong>mechanism</strong>: the stiffness matrix is singular
 and the solution is meaningless (enormous, spurious displacements). Before
@@ -1094,9 +1047,7 @@ forms the symmetric eigenvalues <span class="math notranslate nohighlight">\(\la
 <span class="math notranslate nohighlight">\(\mathbf{K}_{\mathcal{F}\mathcal{F}}\)</span> (<code class="docutils literal notranslate"><span class="pre">numpy.linalg.eigvalsh</span></code>) and compares the
 <strong>reciprocal condition number</strong></p>
 <div class="math notranslate nohighlight">
-\[
-\frac{\min_k |\lambda_k|}{\max_k |\lambda_k|}
-\]</div>
+\[\frac{\min_k |\lambda_k|}{\max_k |\lambda_k|}\]</div>
 <p>against a floor of <span class="math notranslate nohighlight">\(10^{-12}\)</span>
 (<a class="reference internal" href="references.html#ref-golub-vanloan-2013"><span class="std std-ref">Golub &amp; Van Loan, 2013</span></a>). A value below
 the floor (or a zero maximum eigenvalue) signals a mechanism. The floor is
@@ -1117,9 +1068,7 @@ raises the same instability error.</p>
 <h2>Boundary conditions<a class="headerlink" href="#boundary-conditions" title="Link to this heading">#</a></h2>
 <p>With <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{f}\)</span> assembled, the governing system is</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{K}\,\mathbf{d} = \mathbf{f}.
-\]</div>
+\[\mathbf{K}\,\mathbf{d} = \mathbf{f}.\]</div>
 <p>Boundary conditions are imposed by the <strong>direct elimination method</strong>
 (<code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.analysis.BeamAnalysis._apply_bc()</span></code>;
 <a class="reference internal" href="references.html#ref-cook-2001"><span class="std std-ref">Cook et al., 2001</span></a>). A DOF <span class="math notranslate nohighlight">\(i\)</span> is eliminated
@@ -1131,21 +1080,15 @@ because the DOF is fully fixed (<span class="math notranslate nohighlight">\(R_i
 <li><p>Transfer the constraint’s contribution to the right-hand side of every other
 equation, by subtracting the full <span class="math notranslate nohighlight">\(i\)</span>-th column scaled by <span class="math notranslate nohighlight">\(\bar{d}_i\)</span>:</p>
 <div class="math notranslate nohighlight">
-\[
-   f_j \;\leftarrow\; f_j - K_{ji}\,\bar{d}_i \qquad \forall\, j.
-   \]</div>
+\[   f_j \;\leftarrow\; f_j - K_{ji}\,\bar{d}_i \qquad \forall\, j.\]</div>
 </li>
 <li><p>Zero the <span class="math notranslate nohighlight">\(i\)</span>-th row and column:</p>
 <div class="math notranslate nohighlight">
-\[
-   K_{ij} = K_{ji} = 0 \qquad \forall\, j.
-   \]</div>
+\[   K_{ij} = K_{ji} = 0 \qquad \forall\, j.\]</div>
 </li>
 <li><p>Set the diagonal to unity and the right-hand side to the prescribed value:</p>
 <div class="math notranslate nohighlight">
-\[
-   K_{ii} = 1, \qquad f_i = \bar{d}_i.
-   \]</div>
+\[   K_{ii} = 1, \qquad f_i = \bar{d}_i.\]</div>
 </li>
 </ol>
 <p>This preserves symmetry and reproduces the prescribed displacement exactly in the
@@ -1179,24 +1122,18 @@ solver, <span class="math notranslate nohighlight">\(\mathbf{d} = \mathbf{K}^{-1
 the original force vector <span class="math notranslate nohighlight">\(\mathbf{f}_U\)</span>
 (<code class="xref py py-meth docutils literal notranslate"><span class="pre">pycba.analysis.BeamAnalysis._reactions()</span></code>). The nodal residual is</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{r}^{*} = \mathbf{K}_U\,\mathbf{d} - \mathbf{f}_U.
-\]</div>
+\[\mathbf{r}^{*} = \mathbf{K}_U\,\mathbf{d} - \mathbf{f}_U.\]</div>
 <p>At a <strong>fully-fixed</strong> DOF <span class="math notranslate nohighlight">\(i\)</span> (<span class="math notranslate nohighlight">\(R_i = -1\)</span>) the displacement is zero (or the
 prescribed settlement) and the residual equals the support reaction directly:</p>
 <div class="math notranslate nohighlight">
-\[
-R_i = r^{*}_i,
-\]</div>
+\[R_i = r^{*}_i,\]</div>
 <p>returned in <code class="docutils literal notranslate"><span class="pre">beam_results.R</span></code>, with the upward-positive sign convention.</p>
 <p>For a <strong>spring</strong> DOF the residual contains structural coupling from neighbouring
 DOF and any applied nodal load, so it is <em>not</em> the spring force alone. The spring
 force is therefore computed explicitly from the spring displacement and reported
 separately in <code class="docutils literal notranslate"><span class="pre">beam_results.Rs</span></code>:</p>
 <div class="math notranslate nohighlight">
-\[
-F_s^{(i)} = -k_s\,u_i,
-\]</div>
+\[F_s^{(i)} = -k_s\,u_i,\]</div>
 <p>with the sign chosen so that an upward spring reaction is positive when the
 displacement is downward (negative).</p>
 </section>
@@ -1215,22 +1152,16 @@ curvature, because the cubic Hermite shape functions are <em>not</em> valid in t
 presence of inter-nodal loading. The total curvature is the flexural curvature
 plus any free (imposed) curvature:</p>
 <div class="math notranslate nohighlight">
-\[
-\kappa(x) = \frac{M(x)}{EI(x)} + \kappa_{\text{imp}}(x),
-\]</div>
+\[\kappa(x) = \frac{M(x)}{EI(x)} + \kappa_{\text{imp}}(x),\]</div>
 <p>with <span class="math notranslate nohighlight">\(EI(x)\)</span> evaluated point-wise for a non-prismatic member (constant for the
 prismatic path). The rotation and deflection follow from successive integration:</p>
 <div class="math notranslate nohighlight">
-\[
-\theta(x) = \theta_0 + \int_0^x \kappa(s)\,ds,
+\[\theta(x) = \theta_0 + \int_0^x \kappa(s)\,ds,
 \qquad
-\delta(x) = \delta_0 + \int_0^x \theta(s)\,ds,
-\]</div>
+\delta(x) = \delta_0 + \int_0^x \theta(s)\,ds,\]</div>
 <p>evaluated numerically by the cumulative trapezoidal rule</p>
 <div class="math notranslate nohighlight">
-\[
-\int_0^x y(s)\,ds \;\approx\; \sum_{k=1}^{n} \frac{y_{k-1} + y_k}{2}\,\Delta x,
-\]</div>
+\[\int_0^x y(s)\,ds \;\approx\; \sum_{k=1}^{n} \frac{y_{k-1} + y_k}{2}\,\Delta x,\]</div>
 <p>using <code class="docutils literal notranslate"><span class="pre">scipy.integrate.cumulative_trapezoid</span></code>
 (<a class="reference internal" href="references.html#ref-scipy-2020"><span class="std std-ref">Virtanen et al., 2020</span></a>) over the member stations.</p>
 <p>The integration constants <span class="math notranslate nohighlight">\(\theta_0\)</span> and <span class="math notranslate nohighlight">\(\delta_0\)</span> are the rotation and
@@ -1240,11 +1171,9 @@ nodal DOF, <span class="math notranslate nohighlight">\(\theta_0 = \theta_i\)</s
 the rotation at a pinned <span class="math notranslate nohighlight">\(i\)</span>-end is not a primary unknown and must be recovered.
 In the prismatic case <code class="docutils literal notranslate"><span class="pre">PyCBA</span></code> uses the slope-deflection relation</p>
 <div class="math notranslate nohighlight">
-\[
-\theta_i = \frac{\delta_j - \delta_i}{L}
+\[\theta_i = \frac{\delta_j - \delta_i}{L}
 - \frac{L}{3EI}\Big(-\,\mathrm{FEM}_i + \tfrac{1}{2}\,\mathrm{FEM}_j
-+ M_i - \tfrac{1}{2}\,M_j\Big),
-\]</div>
++ M_i - \tfrac{1}{2}\,M_j\Big),\]</div>
 <p>where the <span class="math notranslate nohighlight">\(\mathrm{FEM}\)</span> are the consistent nodal-load moments due to the
 inter-nodal loads and the <span class="math notranslate nohighlight">\(M_i, M_j\)</span> are the solved member-end moments. For a
 non-prismatic member, or whenever an imposed curvature is present, <span class="math notranslate nohighlight">\(\theta_0\)</span> is
@@ -1275,33 +1204,27 @@ as a basis <code class="docutils literal notranslate"><span class="pre">LoadCase
 bending moment at an internal support, at target coordinate <span class="math notranslate nohighlight">\(x_t\)</span>) the basis
 analyses give a response vector</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{r}(x_t) = \big[\,r_1(x_t),\; r_2(x_t),\; \dots,\; r_n(x_t)\,\big],
-\]</div>
+\[\mathbf{r}(x_t) = \big[\,r_1(x_t),\; r_2(x_t),\; \dots,\; r_n(x_t)\,\big],\]</div>
 <p>where <span class="math notranslate nohighlight">\(r_i(x_t)\)</span> is the contribution of segment <span class="math notranslate nohighlight">\(i\)</span>. A loading arrangement is a
 <code class="docutils literal notranslate"><span class="pre">LoadCombination</span></code> with <span class="math notranslate nohighlight">\(\{0,1\}\)</span> factors <span class="math notranslate nohighlight">\(\alpha_i\)</span> on the basis cases. When the
 segments may be selected <strong>independently</strong>, the adverse arrangement is a simple
 sign selection — include every segment whose contribution worsens the target
 effect:</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\alpha_i =
+\[\begin{split}\alpha_i =
 \begin{cases}
 1, &amp; r_i(x_t) &lt; 0 \quad \text{(for a minimum / hogging effect)} \\
 0, &amp; \text{otherwise,}
-\end{cases}
-\end{split}\]</div>
+\end{cases}\end{split}\]</div>
 <p>with the inequality reversed for a maximum effect. This produces one physical
 loading arrangement for that target.</p>
 <p>If a loading rule instead requires a single <strong>contiguous</strong> loaded length, the
 ordered segment responses are searched for the contiguous block with the largest
 adverse sum — a Kadane maximum-subarray step, with recurrence</p>
 <div class="math notranslate nohighlight">
-\[
-b_i = \max(r_i,\; b_{i-1} + r_i),
+\[b_i = \max(r_i,\; b_{i-1} + r_i),
 \qquad
-B_i = \max(B_{i-1},\; b_i)
-\]</div>
+B_i = \max(B_{i-1},\; b_i)\]</div>
 <p>(sign-reversed for a minimum effect). The indices of the governing block define
 the non-zero factors of the <code class="docutils literal notranslate"><span class="pre">LoadCombination</span></code>. A target combination such as
 “hogging at support 1” is therefore <em>one</em> arrangement, whereas a response
@@ -1340,8 +1263,8 @@ cantilever, fixed-fixed) to well under a percent.</p>
 flexibility (<code class="docutils literal notranslate"><span class="pre">GAv</span></code>); other combinations raise a clear error.</p>
 </div>
 </section>
-<section id="nonlinear-analysis-generalized-clough-model">
-<span id="theory-nonlinear"></span><h2>Nonlinear analysis — Generalized Clough model<a class="headerlink" href="#nonlinear-analysis-generalized-clough-model" title="Link to this heading">#</a></h2>
+<section id="theory-nonlinear">
+<span id="nonlinear-analysis-generalized-clough-model"></span><h2>Nonlinear analysis — Generalized Clough model<a class="headerlink" href="#theory-nonlinear" title="Link to this heading">#</a></h2>
 <p>Beyond linear elastic analysis, <code class="docutils literal notranslate"><span class="pre">PyCBA</span></code> provides an incremental <strong>nonlinear
 (elasto-plastic)</strong> analysis that tracks plastic-hinge formation and moment
 redistribution up to collapse. It uses <strong>concentrated plasticity</strong>: nonlinear
@@ -1359,14 +1282,12 @@ stiffness-reduction parameter <span class="math notranslate nohighlight">\(R\)</
 strain-hardening ratio (<span class="math notranslate nohighlight">\(q = 0\)</span> for elastic–perfectly-plastic). The transition is
 governed by the normalised moment ratio <span class="math notranslate nohighlight">\(\gamma = |M|/M_p\)</span>:</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-R =
+\[\begin{split}R =
 \begin{cases}
 1, &amp; \gamma \le \gamma_y, \\[4pt]
 1 - \dfrac{\gamma - \gamma_y}{1 - \gamma_y}\,(1 - q), &amp; \gamma_y &lt; \gamma &lt; 1, \\[6pt]
 q, &amp; \gamma \ge 1,
-\end{cases}
-\end{split}\]</div>
+\end{cases}\end{split}\]</div>
 <p>where <span class="math notranslate nohighlight">\(\gamma_y = M_y/M_p\)</span> is the normalised yield moment. This produces a
 bilinear moment–rotation response at the section. On unloading (<span class="math notranslate nohighlight">\(\gamma\)</span>
 decreasing below the historical peak), <span class="math notranslate nohighlight">\(R\)</span> resets to <span class="math notranslate nohighlight">\(1\)</span> — the Clough
@@ -1379,14 +1300,10 @@ stiffness is interpolated between the fixed–fixed (<span class="math notransla
 pinned–fixed (<span class="math notranslate nohighlight">\(\mathbf{k}_1\)</span>) and fixed–pinned (<span class="math notranslate nohighlight">\(\mathbf{k}_2\)</span>) matrices
 (<a class="reference internal" href="references.html#ref-li-li-2007"><span class="std std-ref">Li &amp; Li, 2007, Ch. 4</span></a>). If <span class="math notranslate nohighlight">\(R_1 \ge R_2\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{k} = R_2\,\mathbf{k}_e + (R_1 - R_2)\,\mathbf{k}_2,
-\]</div>
+\[\mathbf{k} = R_2\,\mathbf{k}_e + (R_1 - R_2)\,\mathbf{k}_2,\]</div>
 <p>and if <span class="math notranslate nohighlight">\(R_1 &lt; R_2\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-\mathbf{k} = R_1\,\mathbf{k}_e + (R_2 - R_1)\,\mathbf{k}_1.
-\]</div>
+\[\mathbf{k} = R_1\,\mathbf{k}_e + (R_2 - R_1)\,\mathbf{k}_1.\]</div>
 <p>The stiffness degrades smoothly as either end yields, and reduces to the elastic
 matrix when <span class="math notranslate nohighlight">\(R_1 = R_2 = 1\)</span>.</p>
 </section>
@@ -1502,7 +1419,7 @@ model — are collected with hyperlinks on the <a class="reference internal" hre
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -1519,7 +1436,7 @@ model — are collected with hyperlinks on the <a class="reference internal" hre
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-prismatic-eulerbernoulli-beam-element">The prismatic Euler–Bernoulli beam element</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#element-types-and-moment-releases">Element types and moment releases</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#non-prismatic-variable-ei-elements">Non-prismatic (variable-<span class="math notranslate nohighlight">\(EI\)</span>) elements</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#timoshenko-shear-deformable-elements">Timoshenko (shear-deformable) elements</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#theory-timoshenko">Timoshenko (shear-deformable) elements</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#beam-on-an-elastic-winkler-foundation">Beam on an elastic (Winkler) foundation</a></li>
 </ul>
 </li>
@@ -1534,7 +1451,7 @@ model — are collected with hyperlinks on the <a class="reference internal" hre
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#imposed-curvature-initial-strain-loads">Imposed-curvature (initial-strain) loads</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stability-mechanism-detection">Stability / mechanism detection</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#theory-stability">Stability / mechanism detection</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#boundary-conditions">Boundary conditions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#solution-and-reaction-recovery">Solution and reaction recovery</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#member-results-moment-shear-rotation-and-deflection">Member results: moment, shear, rotation and deflection</a></li>
@@ -1543,7 +1460,7 @@ model — are collected with hyperlinks on the <a class="reference internal" hre
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#free-vibration-modal-analysis">Free-vibration (modal) analysis</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nonlinear-analysis-generalized-clough-model">Nonlinear analysis — Generalized Clough model</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#theory-nonlinear">Nonlinear analysis — Generalized Clough model</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#concentrated-plasticity-via-stiffness-degradation">Concentrated plasticity via stiffness degradation</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#element-stiffness-with-degradation">Element stiffness with degradation</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hinge-ownership">Hinge ownership</a></li>
@@ -1585,8 +1502,8 @@ model — are collected with hyperlinks on the <a class="reference internal" hre
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1606,8 +1523,7 @@ model — are collected with hyperlinks on the <a class="reference internal" hre
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -1620,7 +1536,7 @@ model — are collected with hyperlinks on the <a class="reference internal" hre
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

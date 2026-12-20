@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -26,16 +25,17 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/documentation_options.js?v=1ed6394b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
@@ -46,6 +46,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="1.0.2" />
   
@@ -95,7 +96,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -187,7 +188,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -198,15 +199,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -243,7 +244,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -264,7 +265,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -334,15 +335,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -408,7 +409,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -905,35 +906,57 @@
 <div class="viewcode-block" id="VehicleLibrary.AU.get_la_rail">
 <a class="viewcode-back" href="../../gen/pycba.vehicle.VehicleLibrary.html#pycba.vehicle.VehicleLibrary.AU.get_la_rail">[docs]</a>
         <span class="nd">@staticmethod</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">get_la_rail</span><span class="p">(</span><span class="n">axle_group_count</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">axle_group_spacing</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">axle_weight</span><span class="o">=</span><span class="mi">300</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">get_la_rail</span><span class="p">(</span><span class="n">axle_group_count</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">axle_group_spacing</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">axle_weight</span><span class="o">=</span><span class="mi">300</span><span class="p">):</span>
 <span class="w">            </span><span class="sd">"""</span>
 <span class="sd">            The AS 5100.2 LA rail load model, including the simulated locomotive.</span>
 <span class="sd">            The default 300 kN axle weight is the 300LA; pass ``axle_weight`` for</span>
 <span class="sd">            other variants (e.g. 250, 150).</span>
 
+<span class="sd">            AS 5100.2 (clause [TBC]) states that "the spacing between the centres</span>
+<span class="sd">            of each simulated axle group shall vary between 12 and 20 m to give</span>
+<span class="sd">            the maximum effect". Each centre-to-centre spacing may differ.</span>
+<span class="sd">            The caller is responsible for finding the governing spacings.</span>
+
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
-<span class="sd">            axle_group_count : int</span>
-<span class="sd">                The number of axle groups; enough to cover the adverse portion of</span>
-<span class="sd">                the influence line for the component being examined.</span>
-<span class="sd">            axle_group_spacing : float</span>
-<span class="sd">                Centre-to-centre group spacing, min. 12 m, max. 20 m (not a gap).</span>
+<span class="sd">            axle_group_count : int, optional</span>
+<span class="sd">                Number of groups covering the adverse portion of the influence</span>
+<span class="sd">                line. Defaults to 10 for scalar spacing. For a vector, the count</span>
+<span class="sd">                is one more than the number of spacings.</span>
+<span class="sd">            axle_group_spacing : float or 1-D array-like, optional</span>
+<span class="sd">                Centre-to-centre spacing in metres, from 12 to 20 inclusive.</span>
+<span class="sd">                A scalar applies to every pair of successive groups (default</span>
+<span class="sd">                12 m). A vector gives one spacing per pair, starting at the</span>
+<span class="sd">                locomotive end. An empty vector gives one group.</span>
 <span class="sd">            axle_weight : float</span>
 <span class="sd">                The nominal axle weight. Default 300 kN (300LA).</span>
 
 <span class="sd">            Raises</span>
 <span class="sd">            ------</span>
 <span class="sd">            ValueError</span>
-<span class="sd">                If the group spacing is outside 12-20 m, or the group count &lt; 1.</span>
+<span class="sd">                If a spacing is outside 12-20 m, the spacings are neither scalar</span>
+<span class="sd">                nor one-dimensional, or the count is less than one or inconsistent</span>
+<span class="sd">                with the spacing vector.</span>
 
 <span class="sd">            Returns</span>
 <span class="sd">            -------</span>
 <span class="sd">            Vehicle</span>
 <span class="sd">            """</span>
-            <span class="k">if</span> <span class="n">axle_group_spacing</span> <span class="o">&lt;</span> <span class="mf">12.0</span> <span class="ow">or</span> <span class="n">axle_group_spacing</span> <span class="o">&gt;</span> <span class="mf">20.0</span><span class="p">:</span>
+            <span class="n">spacings</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">axle_group_spacing</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">spacings</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Axle group spacing must be a scalar or a 1-D vector"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">spacings</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span>
+                <span class="p">(</span><span class="mi">12</span> <span class="o">&lt;=</span> <span class="n">spacings</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">spacings</span> <span class="o">&lt;=</span> <span class="mi">20</span><span class="p">)</span>
+            <span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Axle group spacing should be between 12 and 20 m"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">axle_group_count</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">axle_group_count</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">axle_group_count</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Need at least one axle group"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">spacings</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">axle_group_count</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">axle_group_count</span> <span class="o">=</span> <span class="mi">10</span>
+                <span class="n">spacings</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">axle_group_count</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">spacings</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">axle_group_count</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">axle_group_count</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">spacings</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected one fewer spacing than axle groups"</span><span class="p">)</span>
 
             <span class="n">axs</span> <span class="o">=</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">]</span>  <span class="c1"># simulated locomotive</span>
             <span class="n">axw</span> <span class="o">=</span> <span class="p">[</span><span class="mf">360.0</span><span class="p">]</span>
@@ -943,8 +966,8 @@
 
             <span class="n">axs</span> <span class="o">+=</span> <span class="n">single_ags</span>
             <span class="n">axw</span> <span class="o">+=</span> <span class="n">single_agw</span>
-            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">axle_group_count</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-                <span class="n">axs</span> <span class="o">+=</span> <span class="p">[</span><span class="n">axle_group_spacing</span> <span class="o">-</span> <span class="n">group_length</span><span class="p">]</span> <span class="o">+</span> <span class="n">single_ags</span>
+            <span class="k">for</span> <span class="n">spacing</span> <span class="ow">in</span> <span class="n">spacings</span><span class="p">:</span>
+                <span class="n">axs</span> <span class="o">+=</span> <span class="p">[</span><span class="n">spacing</span> <span class="o">-</span> <span class="n">group_length</span><span class="p">]</span> <span class="o">+</span> <span class="n">single_ags</span>
                 <span class="n">axw</span> <span class="o">+=</span> <span class="n">single_agw</span>
 
             <span class="n">axw</span> <span class="o">=</span> <span class="p">(</span><span class="n">axle_weight</span> <span class="o">/</span> <span class="mf">300.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">axw</span><span class="p">)</span>
@@ -954,8 +977,13 @@
 <div class="viewcode-block" id="VehicleLibrary.AU.get_300la">
 <a class="viewcode-back" href="../../gen/pycba.vehicle.VehicleLibrary.html#pycba.vehicle.VehicleLibrary.AU.get_300la">[docs]</a>
         <span class="nd">@staticmethod</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">get_300la</span><span class="p">(</span><span class="n">axle_group_count</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">axle_group_spacing</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vehicle</span><span class="p">:</span>
-<span class="w">            </span><span class="sd">"""The AS 5100.2 300LA rail load model (:meth:`get_la_rail` with 300 kN axles)."""</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">get_300la</span><span class="p">(</span><span class="n">axle_group_count</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">axle_group_spacing</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vehicle</span><span class="p">:</span>
+<span class="w">            </span><span class="sd">"""Build the AS 5100.2 300LA train with 300 kN nominal axle loads.</span>
+
+<span class="sd">            Use a scalar for uniform group spacing or supply one centre-to-centre</span>
+<span class="sd">            distance per successive pair of groups. See :meth:`get_la_rail` for</span>
+<span class="sd">            spacing limits and the group-count convention.</span>
+<span class="sd">            """</span>
             <span class="k">return</span> <span class="n">VehicleLibrary</span><span class="o">.</span><span class="n">AU</span><span class="o">.</span><span class="n">get_la_rail</span><span class="p">(</span>
                 <span class="n">axle_group_count</span><span class="p">,</span> <span class="n">axle_group_spacing</span><span class="p">,</span> <span class="n">axle_weight</span><span class="o">=</span><span class="mf">300.0</span>
             <span class="p">)</span></div>
@@ -1266,8 +1294,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1287,8 +1315,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -1301,7 +1328,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
