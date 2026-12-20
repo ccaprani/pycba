@@ -607,7 +607,7 @@
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycba.inf_lines.InfluenceLines.create_ils" title="pycba.inf_lines.InfluenceLines.create_ils"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_ils</span></code></a></p></td>
-<td><p>Creates the influence lines by marching the unit load (<cite>load_val</cite>) across the defined beam configuration in <cite>step</cite> distance increments, storing the static analysis results in a vector of <a class="reference internal" href="pycba.results.BeamResults.html#pycba.results.BeamResults" title="pycba.results.BeamResults"><code class="xref py py-class docutils literal notranslate"><span class="pre">pycba.results.BeamResults</span></code></a>.</p></td>
+<td><p>Creates the influence lines by moving a point load across the beam.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pycba.inf_lines.InfluenceLines.get_il" title="pycba.inf_lines.InfluenceLines.get_il"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_il</span></code></a></p></td>
 <td><p>Returns the influence line at a point of interest for a load effect.</p></td>
@@ -621,19 +621,23 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pycba.inf_lines.InfluenceLines.create_ils">
 <span class="sig-name descname"><span class="pre">create_ils</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">load_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pycba/inf_lines.html#InfluenceLines.create_ils"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pycba.inf_lines.InfluenceLines.create_ils" title="Link to this definition">#</a></dt>
-<dd><p>Creates the influence lines by marching the unit load (<cite>load_val</cite>) across
-the defined beam configuration in <cite>step</cite> distance increments, storing the
-static analysis results in a vector of <a class="reference internal" href="pycba.results.BeamResults.html#pycba.results.BeamResults" title="pycba.results.BeamResults"><code class="xref py py-class docutils literal notranslate"><span class="pre">pycba.results.BeamResults</span></code></a>.</p>
+<dd><p>Creates the influence lines by moving a point load across the beam.
+The grid includes each node once. A load at an interior node acts on
+the left end of the member to its right. At the final node it acts on
+the right end of the last member.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>step</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>]</span>) – The distance increment to move the unit load; defaults to beam length / 100.</p></li>
+<li><p><strong>step</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>]</span>) – Maximum distance between successive load positions. Defaults to the
+beam length divided by 100. A member of length <code class="docutils literal notranslate"><span class="pre">L_i</span></code> has
+<code class="docutils literal notranslate"><span class="pre">n_i</span> <span class="pre">=</span> <span class="pre">max(1,</span> <span class="pre">ceil(L_i</span> <span class="pre">/</span> <span class="pre">step))</span></code> equal intervals of length
+<code class="docutils literal notranslate"><span class="pre">L_i</span> <span class="pre">/</span> <span class="pre">n_i</span></code>.</p></li>
 <li><p><strong>load_val</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></span>) – The nominal value of the “unit load”. The default is 1.0.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – If a static beam analysis does not succeed, usually due to a beam
-    configuration error.</p>
+<dd class="field-even"><p><strong>ValueError</strong> – If the step is nonpositive or nonfinite, a load position is off
+    the beam, or a static beam analysis fails.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>None.</p>
