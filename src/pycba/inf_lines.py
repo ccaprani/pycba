@@ -45,50 +45,74 @@ class InfluenceLines:
 
     def create_ils(self, step: Optional[float] = None, load_val: float = 1.0):
         """
-        Creates the influence lines by marching the unit load (`load_val`) across
-        the defined beam configuration in `step` distance increments, storing the
-        static analysis results in a vector of :class:`pycba.results.BeamResults`.
+        Creates the influence lines by moving a point load across the beam.
+        The grid includes each node once. A load at an interior node acts on
+        the left end of the member to its right. At the final node it acts on
+        the right end of the last member.
 
         Parameters
         ----------
         step : Optional[float]
-            The distance increment to move the unit load; defaults to beam length / 100.
+            Maximum distance between successive load positions. Defaults to the
+            beam length divided by 100. A member of length ``L_i`` has
+            ``n_i = max(1, ceil(L_i / step))`` equal intervals of length
+            ``L_i / n_i``.
         load_val : float, optional
             The nominal value of the "unit load". The default is 1.0.
 
         Raises
         ------
         ValueError
-            If a static beam analysis does not succeed, usually due to a beam
-            configuration error.
+            If the step is nonpositive or nonfinite, a load position is off
+            the beam, or a static beam analysis fails.
 
         Returns
         -------
         None.
         """
-        self.vResults = []  # reset
+        self.pos = []
+        self.vResults = []
 
         if step is None:
             step = self.L / 100
 
-        npts = round(self.L / step) + 1
+        if not np.isfinite(step) or step <= 0:
+            raise ValueError("Influence-line step must be positive and finite")
 
-        for i in range(npts):
-            # load position
-            pos = i * step
-            self.pos.append(pos)
-            # locate load on span
+        lengths = np.asarray(self.ba.beam.mbr_lengths, dtype=float)
+        # An exact decimal multiple can divide to one float above an integer.
+        counts = np.maximum(1, np.ceil(np.nextafter(lengths / step, 0.0))).astype(int)
+        uniform = np.all(np.abs(lengths - counts * step) <= np.spacing(lengths))
+
+        positions = [0.0]
+        start = 0.0
+        for length, count in zip(self.ba.beam.mbr_lengths, counts):
+            end = start + length
+            if uniform:
+                # Keep the original i * step rounding at shear discontinuities.
+                indices = np.arange(len(positions), len(positions) + count, dtype=float)
+                member_pos = indices * step
+            else:
+                member_pos = (
+                    float(start) + np.linspace(0.0, float(length), count + 1)[1:]
+                )
+            member_pos[-1] = end
+            positions.extend(member_pos)
+            start = end
+
+        results = []
+        for pos in positions:
             ispan, pos_in_span = self.ba.beam.get_local_span_coords(pos)
             if ispan == -1:
-                load_val = 0.0
-            # assemble and set load matrix
+                raise ValueError(f"Influence-line load position {pos} is off the beam")
             self.ba.set_loads([[ispan + 1, 2, load_val, pos_in_span, 0]])
-            # analyze
             out = self.ba.analyze()
             if out != 0:
                 raise ValueError("IL analysis did not succeed")
-                return
-            self.vResults.append(self.ba.beam_results)
+            results.append(self.ba.beam_results)
+
+        self.pos = positions
+        self.vResults = results
 
     def get_il(self, poi: float, load_effect: str) -> (np.ndarray, np.ndarray):
         """
