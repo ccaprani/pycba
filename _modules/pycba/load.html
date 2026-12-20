@@ -801,6 +801,16 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">=</span> <span class="n">a</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">c</span> <span class="o">=</span> <span class="n">c</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cover_on_span</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">L</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Returns the start and cover of the part of the load that lies on a</span>
+<span class="sd">        span of length L. Any portion beyond the right end of the span is</span>
+<span class="sd">        ignored, and the cover is zero when the load starts off the span.</span>
+<span class="sd">        """</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">c</span><span class="p">,</span> <span class="n">L</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">a</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
 <div class="viewcode-block" id="LoadPUDL.get_cnl">
 <a class="viewcode-back" href="../../gen/pycba.load.LoadPUDL.html#pycba.load.LoadPUDL.get_cnl">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_cnl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">eType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LoadCNL</span><span class="p">:</span>
@@ -820,17 +830,10 @@
 <span class="sd">            Consistent Nodal Loads for this load type</span>
 <span class="sd">        """</span>
 
-        <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span>
-        <span class="n">c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">c</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cover_on_span</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
         <span class="n">w</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span>
-        <span class="c1"># Check if on span, if not, return zeros</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">&gt;</span> <span class="n">L</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span>
-        <span class="c1"># Actual cover on span</span>
-        <span class="n">d</span> <span class="o">=</span> <span class="n">L</span> <span class="o">-</span> <span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span>
-        <span class="c1"># If cover hangs off span, adjust it</span>
-        <span class="k">if</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">c</span> <span class="o">+=</span> <span class="n">d</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">LoadCNL</span><span class="p">(</span><span class="n">Va</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">Ma</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">Vb</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">Mb</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
         <span class="c1"># More useful vars</span>
         <span class="n">s</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="n">c</span> <span class="o">/</span> <span class="mi">2</span>
         <span class="n">t</span> <span class="o">=</span> <span class="n">L</span> <span class="o">-</span> <span class="n">s</span>
@@ -870,10 +873,11 @@
         <span class="n">res</span> <span class="o">=</span> <span class="n">MemberResults</span><span class="p">(</span><span class="n">vals</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">npts</span><span class="p">)</span>
         <span class="n">res</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span>
 
-        <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span>
-        <span class="n">c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">c</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cover_on_span</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
         <span class="n">w</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span>
         <span class="n">b</span> <span class="o">=</span> <span class="n">c</span> <span class="o">+</span> <span class="n">a</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">res</span>
 
         <span class="n">Va</span> <span class="o">=</span> <span class="p">(</span><span class="n">L</span> <span class="o">-</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">c</span> <span class="o">*</span> <span class="n">w</span> <span class="o">/</span> <span class="n">L</span>
         <span class="n">Ra</span> <span class="o">=</span> <span class="p">(</span>
