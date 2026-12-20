@@ -746,6 +746,13 @@ def _template_beam(beam_model: Union[BeamAnalysis, Beam]) -> Beam:
     raise TypeError("beam_model must be a pycba.BeamAnalysis or pycba.Beam object.")
 
 
+def _template_options(beam_model: Union[BeamAnalysis, Beam]):
+    """A copy of the options of a template analysis (``None`` for a bare beam)."""
+    if isinstance(beam_model, BeamAnalysis):
+        return beam_model.options.copy()
+    return None
+
+
 def _template_npts(beam_model: Union[BeamAnalysis, Beam]) -> Optional[int]:
     if isinstance(beam_model, BeamAnalysis):
         return beam_model.npts
@@ -868,6 +875,7 @@ def build_pycba_model(
         eletype=list(beam.mbr_eletype),
         D=list(beam.prescribed_displacements),
         GAv=list(getattr(beam, "mbr_GAv", [])) or None,
+        options=_template_options(beam_model),
     )
 
 

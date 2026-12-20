@@ -110,9 +110,8 @@ class MemberResults:
         self.D = np.zeros(n)
 
     def __add__(self, o: MemberResults):
-        np.testing.assert_equal(
-            self.x, o.x, err_msg="Cannot superimpose results of different members"
-        )
+        if self.x is not o.x and not np.array_equal(self.x, o.x, equal_nan=True):
+            raise AssertionError("Cannot superimpose results of different members")
 
         x = self.x
         M = self.M + o.M

@@ -202,6 +202,17 @@ class FoundationElement:
         Rfull, _, _ = self._rfull(loads)
         return Rfull[self.r] - self.Krc @ self.Kcc_inv @ Rfull[self.c]
 
+    def right_end_station_is_past(self, a: float, npts: int) -> bool:
+        """
+        Whether the station at the right end of the member lies beyond a point
+        load at ``a``, in the arithmetic of :meth:`recover`: the load is held
+        by one sub-element at a local coordinate, and that sub-element's last
+        station is compared with it.
+        """
+        e = min(int(a / self.h), self.n - 1)
+        npts_sub = max(2, int(round(npts / self.n)))
+        return (self.h / npts_sub) * npts_sub - (a - e * self.h) > 0.0
+
     # -- recovery ------------------------------------------------------- #
     def recover(self, dr, loads, npts: int) -> MemberResults:
         """

@@ -58,9 +58,6 @@ license-files = ["LICENSE"]
 [tool.setuptools.dynamic]
 version = {attr = "pycba.__version__"}
 
-[tool.distutils.bdist_wheel]
-universal = 1
-
 [tool.aliases]
 test = "pytest"
 
