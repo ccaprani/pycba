@@ -70,7 +70,7 @@ pip install pycba                 # core
 pip install "pycba[plotly]"       # + interactive plots
 ```
 
-Requires Python 3.9+.
+Requires Python 3.10+.
 
 ## 📚 Documentation & tutorials
 
