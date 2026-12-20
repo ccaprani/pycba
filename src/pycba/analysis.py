@@ -41,6 +41,7 @@ from typing import Optional, Sequence, Union
 import numpy as np
 import matplotlib.pyplot as plt
 from .beam import Beam, LoadMatrix
+from .options import AnalysisOptions
 from .results import BeamResults
 from .load import add_LM
 from .section import SectionEI
@@ -77,6 +78,7 @@ class BeamAnalysis:
         supports: Optional[Sequence] = None,
         GAv: Optional[Union[float, SectionEI, Sequence]] = None,
         kf: Optional[Union[float, Sequence]] = None,
+        options: Optional[AnalysisOptions] = None,
     ):
         """
         Construct a beam analysis object.
@@ -165,6 +167,13 @@ class BeamAnalysis:
             applies to all spans, otherwise one entry per span (each ``None`` or
             a modulus).  Supported for prismatic, fixed-fixed spans without
             ``GAv``, carrying UDL / point / partial-UDL loads.
+        options : AnalysisOptions, optional
+            The numerical settings of the analysis: the number of evaluation
+            points, the geometric tolerance, the shear convention at a support
+            under a point load, and the critical shear sections (see
+            :class:`pycba.options.AnalysisOptions`).  The object is held as
+            :attr:`options` and may be changed afterwards.  Defaults to a new
+            ``AnalysisOptions()``.
 
         Raises
         ------
@@ -173,7 +182,7 @@ class BeamAnalysis:
             ``D`` have different lengths, or ``EI`` is not scalar and its length
             differs from ``len(L)``.
         """
-        self.npts = 100
+        self.options = options if options is not None else AnalysisOptions()
         # Optional per-member "shear point" sections (0-based member index ->
         # member-local coordinates) spliced into the evaluation grid so the
         # shear is recovered exactly either side of each section.  ``None``
@@ -197,6 +206,7 @@ class BeamAnalysis:
             GAv=GAv,
             kf=kf,
         )
+        self._beam.tol = self.options.tol
 
         self._n = self._beam.no_members
         self._no_nodes = self._n + 1
@@ -205,6 +215,18 @@ class BeamAnalysis:
         # check is not repeated across looped analyses (e.g. a moving load)
         # unless the structure itself changes.  ``None`` = never checked.
         self._checked_version = None
+
+    @property
+    def npts(self) -> int:
+        """
+        int : Number of evaluation points along each member; shorthand for
+        ``options.npts``.
+        """
+        return self.options.npts
+
+    @npts.setter
+    def npts(self, value: int) -> None:
+        self.options.npts = value
 
     @property
     def beam_results(self) -> BeamResults:
@@ -258,6 +280,7 @@ class BeamAnalysis:
         Provides direct access to span geometry, stiffness matrices,
         restraints, and prescribed displacements.
         """
+        self._beam.tol = self.options.tol
         return self._beam
 
     def set_loads(self, LM: LoadMatrix):
@@ -444,6 +467,9 @@ class BeamAnalysis:
         if npts and npts > 3:
             self.npts = npts
 
+        opts = self.options
+        self._beam.tol = opts.tol
+
         restraints = self._beam.restraints
         d_presc = self._beam.prescribed_displacements
         fU = self._forces()
@@ -460,8 +486,24 @@ class BeamAnalysis:
         d = self._solver(ksys, f)
         r, rs = self._reactions(ksysU, d, fU)
 
+        # Shear-point sections: those armed for this analysis (by a moving-load
+        # run), otherwise those of the options (``dv`` / ``shear_points``).
+        sp = self.shear_points
+        if sp is None and (opts.dv is not None or opts.shear_points is not None):
+            from .bridge import resolve_shear_points
+
+            sp, _ = resolve_shear_points(self._beam, opts.shear_points, opts.dv)
+            sp = sp or None
+
         self._beam_results = BeamResults(
-            self._beam, d, r, self.npts, rs, self.shear_points
+            self._beam,
+            d,
+            r,
+            self.npts,
+            rs,
+            sp,
+            support_shear=opts.support_shear,
+            tol=opts.tol,
         )
         return 0
 

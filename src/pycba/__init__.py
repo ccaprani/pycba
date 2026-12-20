@@ -2,9 +2,10 @@
 PyCBA - Continuous Beam Analysis in Python
 """
 
-__version__ = "1.0.2"
+__version__ = "1.1.0"
 
 from .analysis import BeamAnalysis
+from .options import AnalysisOptions
 from .beam import Beam
 from .section import SectionEI
 from .types import MemberType

@@ -6,6 +6,7 @@ from typing import Optional, Union, Dict, List
 import numpy as np
 import matplotlib.pyplot as plt
 from .analysis import BeamAnalysis
+from .options import AnalysisOptions
 from .results import Envelopes, BeamResults
 from .vehicle import Vehicle
 from .load import add_LM
@@ -125,6 +126,7 @@ class BridgeAnalysis:
         R: np.ndarray,
         eletype: Optional[np.ndarray] = None,
         GAv: Optional[Union[float, np.ndarray]] = None,
+        options: Optional[AnalysisOptions] = None,
     ):
         """
         Create and add a beam to a bridge analysis
@@ -143,13 +145,19 @@ class BridgeAnalysis:
             Transverse shear rigidity ``G·A_v`` of each span.  When given, the
             bridge is analysed with shear-deformable Timoshenko elements; the
             default (``None``) uses Euler–Bernoulli elements.
+        options : Optional[AnalysisOptions]
+            The numerical settings of the analysis (see
+            :class:`pycba.options.AnalysisOptions`).  Defaults to a new
+            ``AnalysisOptions()``.
 
         Returns
         -------
         ba : BeamAnalysis
             A :class:`pycba.analysis.BeamAnalysis` object.
         """
-        self.ba = BeamAnalysis(L=L, EI=EI, R=R, eletype=eletype, GAv=GAv)
+        self.ba = BeamAnalysis(
+            L=L, EI=EI, R=R, eletype=eletype, GAv=GAv, options=options
+        )
         self.static_LM = self.ba.beam.loads
         return self.ba
 
@@ -269,6 +277,11 @@ class BridgeAnalysis:
         for :meth:`critical_values`.  A pre-resolved ``dict`` is used as-is; any
         other spec is resolved with :func:`resolve_shear_points`.
         """
+        if shear_points is None and dv is None:
+            # Nothing asked for this run: use the sections of the options.
+            opts = self.ba.options
+            shear_points, dv = opts.shear_points, opts.dv
+
         if isinstance(shear_points, dict):
             sp = shear_points
             self.shear_points_x = np.array([])
@@ -438,6 +451,9 @@ class BridgeAnalysis:
                 self.vResults.append(self.ba.beam_results)
         finally:
             self.ba.shear_points = None
+            # Leave the beam with its own loads, not the axles of the last
+            # vehicle position, so that the beam can be used again.
+            self.ba.set_loads(self.static_LM)
 
         env = Envelopes(self.vResults)
 
@@ -586,6 +602,9 @@ class BridgeAnalysis:
                 self.vResults.append(self.ba.beam_results)
         finally:
             self.ba.shear_points = None
+            # Leave the beam with its own loads, not the axles of the last
+            # vehicle position, so that the beam can be used again.
+            self.ba.set_loads(self.static_LM)
 
         env = Envelopes(self.vResults)
 
@@ -623,6 +642,19 @@ class BridgeAnalysis:
             A dictionary of dictionaries containing the critical values (i.e. extremes)
             of each of the load effects, both maximum and minimum, along with
             coincident values of the other effect.
+
+            Where shear points were requested (``dv`` or ``shear_points``, for
+            the run or in the options of the beam analysis), the dictionary
+            also holds ``"shear_points"``, the shear envelopes on each side of
+            every section, and ``"Vcrit"``, the critical shear: the largest
+            shear in magnitude over those sections.  ``"Vcrit"`` gives the
+            signed value (``"val"``), the section (``"at"``), the side of the
+            section on which it occurs (``"limit"``), the vehicle position(s)
+            (``"pos"``), the coincident moment (``"Mco"``), and the support the
+            section belongs to and the side of that support it lies on
+            (``"support"``, ``"side"``).  Sections passed to a run as an
+            already-resolved ``{member: local coordinates}`` mapping are
+            analysed but not reported here.
         """
 
         crit_values = {}
@@ -704,6 +736,7 @@ class BridgeAnalysis:
         if len(self.shear_points_x) > 0:
             support_xs = _vertical_support_xs(self.ba.beam)
             sp_block = {}
+            stations = {}
             for xg in self.shear_points_x:
                 left = np.nonzero(env.x < xg)[0]
                 right = np.nonzero(env.x > xg)[0]
@@ -711,6 +744,7 @@ class BridgeAnalysis:
                     continue
                 il = left[np.argmax(env.x[left])]
                 ir = right[np.argmin(env.x[right])]
+                stations[float(xg)] = {"left": il, "right": ir}
                 entry = {
                     "Vmax": max(env.Vmax[il], env.Vmax[ir]),
                     "Vmin": min(env.Vmin[il], env.Vmin[ir]),
@@ -726,6 +760,35 @@ class BridgeAnalysis:
                     entry["side"] = "left" if xg < sx else "right"
                 sp_block[float(xg)] = entry
             crit_values["shear_points"] = sp_block
+
+            # The critical shear: the largest shear in magnitude over the
+            # sections, on either side of each, with the section, the side and
+            # the vehicle position(s) that give it.
+            best = None
+            for xg, entry in sp_block.items():
+                for limit in ("left", "right"):
+                    for which in ("Vmax", "Vmin"):
+                        val = entry[f"{which}_{limit}"]
+                        if best is None or abs(val) > abs(best[0]):
+                            best = (val, xg, limit, which)
+            if best is not None:
+                val, xg, limit, which = best
+                i_stn = stations[xg][limit]
+                vcrit = {
+                    "val": val,
+                    "at": xg,
+                    "limit": limit,
+                    "pos": [
+                        self.pos[i]
+                        for i, res in enumerate(self.vResults)
+                        if np.isclose(res.results.V[i_stn], val)
+                    ],
+                    "Mco": (env.Mco_Vmax if which == "Vmax" else env.Mco_Vmin)[i_stn],
+                }
+                for key in ("support", "side"):
+                    if key in sp_block[xg]:
+                        vcrit[key] = sp_block[xg][key]
+                crit_values["Vcrit"] = vcrit
 
         return crit_values
 
