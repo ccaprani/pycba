@@ -9,6 +9,7 @@
     :recursive:
 
     pycba.analysis
+    pycba.options
     pycba.beam
     pycba.foundation
     pycba.section

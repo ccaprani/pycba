@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pycba.foundation.FoundationElement &#8212; PyCBA 1.0.2 documentation</title>
+    <title>pycba.foundation.FoundationElement &#8212; PyCBA 1.1.0 documentation</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1ed6394b"></script>
+    <script src="../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -51,7 +51,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.2" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -123,8 +123,8 @@
       
     
     
-    <img src="../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.0.2 documentation - Home"/>
-    <img src="../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.0.2 documentation - Home"/>
+    <img src="../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.1.0 documentation - Home"/>
+    <img src="../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.1.0 documentation - Home"/>
   
   
 </a></div>
@@ -400,6 +400,10 @@
 <li class="toctree-l2"><a class="reference internal" href="pycba.analysis.BeamAnalysis.html">pycba.analysis.BeamAnalysis</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="pycba.options.html">pycba.options</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="pycba.options.AnalysisOptions.html">pycba.options.AnalysisOptions</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="pycba.beam.html">pycba.beam</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="pycba.beam.Beam.html">pycba.beam.Beam</a></li>
 </ul>
@@ -609,6 +613,9 @@ length: force / length / length).</p></li>
 <tr class="row-even"><td><p><a class="reference internal" href="#pycba.foundation.FoundationElement.ref" title="pycba.foundation.FoundationElement.ref"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ref</span></code></a></p></td>
 <td><p>Condensed two-node fixed-end reactions (PyCBA <code class="docutils literal notranslate"><span class="pre">get_ref</span></code> convention).</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycba.foundation.FoundationElement.right_end_station_is_past" title="pycba.foundation.FoundationElement.right_end_station_is_past"><code class="xref py py-obj docutils literal notranslate"><span class="pre">right_end_station_is_past</span></code></a></p></td>
+<td><p>Whether the station at the right end of the member lies beyond a point load at <code class="docutils literal notranslate"><span class="pre">a</span></code>, in the arithmetic of <a class="reference internal" href="#pycba.foundation.FoundationElement.recover" title="pycba.foundation.FoundationElement.recover"><code class="xref py py-meth docutils literal notranslate"><span class="pre">recover()</span></code></a>: the load is held by one sub-element at a local coordinate, and that sub-element's last station is compared with it.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -619,6 +626,20 @@ length: force / length / length).</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pycba.foundation.FoundationElement.right_end_station_is_past">
+<span class="sig-name descname"><span class="pre">right_end_station_is_past</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">npts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pycba/foundation.html#FoundationElement.right_end_station_is_past"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pycba.foundation.FoundationElement.right_end_station_is_past" title="Link to this definition">#</a></dt>
+<dd><p>Whether the station at the right end of the member lies beyond a point
+load at <code class="docutils literal notranslate"><span class="pre">a</span></code>, in the arithmetic of <a class="reference internal" href="#pycba.foundation.FoundationElement.recover" title="pycba.foundation.FoundationElement.recover"><code class="xref py py-meth docutils literal notranslate"><span class="pre">recover()</span></code></a>: the load is held
+by one sub-element at a local coordinate, and that sub-element’s last
+station is compared with it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -688,6 +709,7 @@ length: force / length / length).</p></li>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pycba.foundation.FoundationElement"><code class="docutils literal notranslate"><span class="pre">FoundationElement</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycba.foundation.FoundationElement.ref"><code class="docutils literal notranslate"><span class="pre">FoundationElement.ref()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycba.foundation.FoundationElement.right_end_station_is_past"><code class="docutils literal notranslate"><span class="pre">FoundationElement.right_end_station_is_past()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycba.foundation.FoundationElement.recover"><code class="docutils literal notranslate"><span class="pre">FoundationElement.recover()</span></code></a></li>
 </ul>
 </li>

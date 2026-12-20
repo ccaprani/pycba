@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pycba.beam.Beam &#8212; PyCBA 1.0.2 documentation</title>
+    <title>pycba.beam.Beam &#8212; PyCBA 1.1.0 documentation</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1ed6394b"></script>
+    <script src="../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.2" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -125,8 +125,8 @@
       
     
     
-    <img src="../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.0.2 documentation - Home"/>
-    <img src="../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.0.2 documentation - Home"/>
+    <img src="../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.1.0 documentation - Home"/>
+    <img src="../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.1.0 documentation - Home"/>
   
   
 </a></div>
@@ -400,6 +400,10 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="pycba.analysis.html">pycba.analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="pycba.analysis.BeamAnalysis.html">pycba.analysis.BeamAnalysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="pycba.options.html">pycba.options</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="pycba.options.AnalysisOptions.html">pycba.options.AnalysisOptions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="pycba.beam.html">pycba.beam</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -922,12 +926,22 @@ coordinates on the beam</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><ul class="simple">
-<li><p><strong>ispan</strong> (<em>int</em>) – The index (1-based) of the span in which the point of interest falls</p></li>
+<li><p><strong>ispan</strong> (<em>int</em>) – The index (0-based) of the member in which the point of interest
+falls, or <code class="docutils literal notranslate"><span class="pre">-1</span></code> if the point is off the beam.  A point on a node
+between two members is given to the member on its right.</p></li>
 <li><p><strong>pos_in_span</strong> (<em>float</em>) – The local coordinate along the member of the point of interest</p></li>
 </ul>
 </p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>A position within the tolerance <code class="docutils literal notranslate"><span class="pre">self.tol</span></code> (an absolute length,
+default <code class="docutils literal notranslate"><span class="pre">1e-9</span></code>) of a node is snapped onto the nearest node, and a
+position up to <code class="docutils literal notranslate"><span class="pre">tol</span></code> beyond either end of the beam is taken to be on
+the end.
+A load that is meant to sit on a support is then placed on it whatever
+the floating-point round-off of its coordinate.  With <code class="docutils literal notranslate"><span class="pre">tol</span> <span class="pre">=</span> <span class="pre">0</span></code> the
+comparison is strict and nothing is snapped.</p>
 </dd></dl>
 
 <dl class="py method">

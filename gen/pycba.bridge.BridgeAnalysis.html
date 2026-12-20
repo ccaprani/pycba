@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pycba.bridge.BridgeAnalysis &#8212; PyCBA 1.0.2 documentation</title>
+    <title>pycba.bridge.BridgeAnalysis &#8212; PyCBA 1.1.0 documentation</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1ed6394b"></script>
+    <script src="../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -51,7 +51,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.2" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -123,8 +123,8 @@
       
     
     
-    <img src="../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.0.2 documentation - Home"/>
-    <img src="../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.0.2 documentation - Home"/>
+    <img src="../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.1.0 documentation - Home"/>
+    <img src="../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.1.0 documentation - Home"/>
   
   
 </a></div>
@@ -400,6 +400,10 @@
 <li class="toctree-l2"><a class="reference internal" href="pycba.analysis.BeamAnalysis.html">pycba.analysis.BeamAnalysis</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="pycba.options.html">pycba.options</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="pycba.options.AnalysisOptions.html">pycba.options.AnalysisOptions</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="pycba.beam.html">pycba.beam</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="pycba.beam.Beam.html">pycba.beam.Beam</a></li>
 </ul>
@@ -655,7 +659,7 @@ each vehicle position analysis.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="pycba.bridge.BridgeAnalysis.add_bridge">
-<span class="sig-name descname"><span class="pre">add_bridge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">L</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">EI</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eletype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">GAv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pycba/bridge.html#BridgeAnalysis.add_bridge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pycba.bridge.BridgeAnalysis.add_bridge" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">add_bridge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">L</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">EI</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eletype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">GAv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pycba/bridge.html#BridgeAnalysis.add_bridge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pycba.bridge.BridgeAnalysis.add_bridge" title="Link to this definition">#</a></dt>
 <dd><p>Create and add a beam to a bridge analysis</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -667,6 +671,9 @@ each vehicle position analysis.</p>
 <li><p><strong>GAv</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Union</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>, <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span>]</span>) – Transverse shear rigidity <code class="docutils literal notranslate"><span class="pre">G·A_v</span></code> of each span.  When given, the
 bridge is analysed with shear-deformable Timoshenko elements; the
 default (<code class="docutils literal notranslate"><span class="pre">None</span></code>) uses Euler–Bernoulli elements.</p></li>
+<li><p><strong>options</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<a class="reference internal" href="pycba.options.AnalysisOptions.html#pycba.options.AnalysisOptions" title="pycba.options.AnalysisOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalysisOptions</span></code></a>]</span>) – The numerical settings of the analysis (see
+<a class="reference internal" href="pycba.options.AnalysisOptions.html#pycba.options.AnalysisOptions" title="pycba.options.AnalysisOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">pycba.options.AnalysisOptions</span></code></a>).  Defaults to a new
+<code class="docutils literal notranslate"><span class="pre">AnalysisOptions()</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -872,9 +879,22 @@ analysis.</p>
     <cite>pycba.bridge.BridgeAnalysis</cite> object.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>crit_values</strong> – A dictionary of dictionaries containing the critical values (i.e. extremes)
+<dd class="field-odd"><p><p><strong>crit_values</strong> – A dictionary of dictionaries containing the critical values (i.e. extremes)
 of each of the load effects, both maximum and minimum, along with
 coincident values of the other effect.</p>
+<p>Where shear points were requested (<code class="docutils literal notranslate"><span class="pre">dv</span></code> or <code class="docutils literal notranslate"><span class="pre">shear_points</span></code>, for
+the run or in the options of the beam analysis), the dictionary
+also holds <code class="docutils literal notranslate"><span class="pre">&quot;shear_points&quot;</span></code>, the shear envelopes on each side of
+every section, and <code class="docutils literal notranslate"><span class="pre">&quot;Vcrit&quot;</span></code>, the critical shear: the largest
+shear in magnitude over those sections.  <code class="docutils literal notranslate"><span class="pre">&quot;Vcrit&quot;</span></code> gives the
+signed value (<code class="docutils literal notranslate"><span class="pre">&quot;val&quot;</span></code>), the section (<code class="docutils literal notranslate"><span class="pre">&quot;at&quot;</span></code>), the side of the
+section on which it occurs (<code class="docutils literal notranslate"><span class="pre">&quot;limit&quot;</span></code>), the vehicle position(s)
+(<code class="docutils literal notranslate"><span class="pre">&quot;pos&quot;</span></code>), the coincident moment (<code class="docutils literal notranslate"><span class="pre">&quot;Mco&quot;</span></code>), and the support the
+section belongs to and the side of that support it lies on
+(<code class="docutils literal notranslate"><span class="pre">&quot;support&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;side&quot;</span></code>).  Sections passed to a run as an
+already-resolved <code class="docutils literal notranslate"><span class="pre">{member:</span> <span class="pre">local</span> <span class="pre">coordinates}</span></code> mapping are
+analysed but not reported here.</p>
+</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">Union</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>]]]</span></p>

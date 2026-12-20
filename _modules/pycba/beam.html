@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pycba.beam &#8212; PyCBA 1.0.2 documentation</title>
+    <title>pycba.beam &#8212; PyCBA 1.1.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1ed6394b"></script>
+    <script src="../../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -48,7 +48,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.2" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -120,8 +120,8 @@
       
     
     
-    <img src="../../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.0.2 documentation - Home"/>
-    <img src="../../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.0.2 documentation - Home"/>
+    <img src="../../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.1.0 documentation - Home"/>
+    <img src="../../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.1.0 documentation - Home"/>
   
   
 </a></div>
@@ -436,6 +436,7 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">PyCBA - Beam Class definition</span>
 <span class="sd">"""</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span><span class="p">,</span> <span class="n">bisect_right</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Union</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">integrate</span>
@@ -543,6 +544,10 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_loads</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">LM</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_terminal_coords</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span>
+        <span class="c1"># Geometric tolerance (absolute length) within which a position is</span>
+        <span class="c1"># taken to be on a node of the beam; see ``get_local_span_coords``.  A</span>
+        <span class="c1"># ``BeamAnalysis`` keeps this equal to its ``options.tol``.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="mf">1e-9</span>
         <span class="c1"># Bumped on any change to the *structure* (geometry, rigidity,</span>
         <span class="c1"># restraints, prescribed displacements) so a cached stability check can</span>
         <span class="c1"># be invalidated.  Load changes deliberately do not bump it.</span>
@@ -960,18 +965,40 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ispan : int</span>
-<span class="sd">            The index (1-based) of the span in which the point of interest falls</span>
+<span class="sd">            The index (0-based) of the member in which the point of interest</span>
+<span class="sd">            falls, or ``-1`` if the point is off the beam.  A point on a node</span>
+<span class="sd">            between two members is given to the member on its right.</span>
 <span class="sd">        pos_in_span : float</span>
 <span class="sd">            The local coordinate along the member of the point of interest</span>
 
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        A position within the tolerance ``self.tol`` (an absolute length,</span>
+<span class="sd">        default ``1e-9``) of a node is snapped onto the nearest node, and a</span>
+<span class="sd">        position up to ``tol`` beyond either end of the beam is taken to be on</span>
+<span class="sd">        the end.</span>
+<span class="sd">        A load that is meant to sit on a support is then placed on it whatever</span>
+<span class="sd">        the floating-point round-off of its coordinate.  With ``tol = 0`` the</span>
+<span class="sd">        comparison is strict and nothing is snapped.</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">pos</span> <span class="o">&lt;</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="n">pos</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span><span class="p">:</span>
+        <span class="n">tol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span>
+        <span class="k">if</span> <span class="n">pos</span> <span class="o">&lt;</span> <span class="o">-</span><span class="n">tol</span> <span class="ow">or</span> <span class="n">pos</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span> <span class="o">+</span> <span class="n">tol</span><span class="p">:</span>
             <span class="k">return</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">ispan</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_terminal_coords</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">pos</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">StopIteration</span><span class="p">:</span>  <span class="c1"># at the end of the beam</span>
-            <span class="n">ispan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_no_spans</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="n">pos_in_span</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_terminal_coords</span><span class="p">[</span><span class="n">ispan</span><span class="p">]</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_terminal_coords</span>
+        <span class="k">if</span> <span class="n">tol</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="c1"># The nearest node is one of the two either side of the position.</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>
+            <span class="n">nearest</span><span class="p">,</span> <span class="n">gap</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tol</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+                <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">pos</span> <span class="o">-</span> <span class="n">nodes</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="n">gap</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">nearest</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">pos</span> <span class="o">-</span> <span class="n">nodes</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&lt;</span> <span class="n">gap</span><span class="p">:</span>
+                        <span class="n">nearest</span><span class="p">,</span> <span class="n">gap</span> <span class="o">=</span> <span class="n">j</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">pos</span> <span class="o">-</span> <span class="n">nodes</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">nearest</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">pos</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="n">nearest</span><span class="p">])</span>
+        <span class="c1"># The member that starts at or before the position; the last member</span>
+        <span class="c1"># for a position at the end of the beam.</span>
+        <span class="n">ispan</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">bisect_right</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_no_spans</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">pos_in_span</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">-</span> <span class="n">nodes</span><span class="p">[</span><span class="n">ispan</span><span class="p">]</span>
 
         <span class="k">return</span> <span class="n">ispan</span><span class="p">,</span> <span class="n">pos_in_span</span></div>
 

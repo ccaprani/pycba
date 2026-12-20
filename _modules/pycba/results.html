@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pycba.results &#8212; PyCBA 1.0.2 documentation</title>
+    <title>pycba.results &#8212; PyCBA 1.1.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1ed6394b"></script>
+    <script src="../../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -48,7 +48,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.2" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -120,8 +120,8 @@
       
     
     
-    <img src="../../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.0.2 documentation - Home"/>
-    <img src="../../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.0.2 documentation - Home"/>
+    <img src="../../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.1.0 documentation - Home"/>
+    <img src="../../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.1.0 documentation - Home"/>
   
   
 </a></div>
@@ -438,14 +438,14 @@
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>  <span class="c1"># https://bit.ly/3KYiL2o</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">integrate</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.beam</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beam</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.section</span><span class="w"> </span><span class="kn">import</span> <span class="n">SectionEI</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MemberResults</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.load</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoadMaMb</span><span class="p">,</span> <span class="n">LoadCNL</span><span class="p">,</span> <span class="n">LoadIC</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.load</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoadMaMb</span><span class="p">,</span> <span class="n">LoadCNL</span><span class="p">,</span> <span class="n">LoadIC</span><span class="p">,</span> <span class="n">LoadPL</span><span class="p">,</span> <span class="n">LoadML</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
 
 
@@ -456,6 +456,22 @@
 <span class="c1"># sits exactly at the section, since ``np.heaviside(0) == 0`` would otherwise</span>
 <span class="c1"># return only the left-hand limit at a coincident station.</span>
 <span class="n">_SHEAR_POINT_REL_OFFSET</span> <span class="o">=</span> <span class="mf">1e-9</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_constant_rigidity</span><span class="p">(</span><span class="n">rigidity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The value of a rigidity (``EI`` or ``GAv``) that is the same all along a</span>
+<span class="sd">    member: a scalar, or a :class:`~pycba.section.SectionEI` whose pieces are</span>
+<span class="sd">    all constant at exactly one value.  ``None`` for one that varies.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rigidity</span><span class="p">,</span> <span class="n">SectionEI</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">rigidity</span><span class="p">)</span>
+    <span class="n">pieces</span> <span class="o">=</span> <span class="n">rigidity</span><span class="o">.</span><span class="n">pieces</span>
+    <span class="k">if</span> <span class="n">pieces</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">degree</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pieces</span><span class="p">):</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">coeffs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pieces</span><span class="p">}</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="k">return</span> <span class="kc">None</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_shear_point_offset</span><span class="p">(</span><span class="n">L</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
@@ -478,6 +494,8 @@
         <span class="n">npts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
         <span class="n">rs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">shear_points</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">support_shear</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"reaction"</span><span class="p">,</span>
+        <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-9</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Initialize member results from global results</span>
@@ -501,12 +519,25 @@
 <span class="sd">            section is sampled by a station pair straddling it, so the shear is</span>
 <span class="sd">            recovered just-left and just-right of the section.  The default</span>
 <span class="sd">            (``None``) leaves the uniform evaluation grid bit-for-bit unchanged.</span>
+<span class="sd">        support_shear : {"reaction", "span"}, optional</span>
+<span class="sd">            The shear reported at a member end on a vertical support when a</span>
+<span class="sd">            point load sits on the support (within ``tol``): ``"reaction"``</span>
+<span class="sd">            (default) includes the load, so the end shear of a simple end</span>
+<span class="sd">            support equals the reaction; ``"span"`` takes the shear on the span</span>
+<span class="sd">            side of the load.  See :class:`pycba.options.AnalysisOptions`.</span>
+<span class="sd">        tol : float, optional</span>
+<span class="sd">            The distance from a member end within which a point load is taken</span>
+<span class="sd">            to sit on the node.  The default is ``1e-9``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        None.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">support_shear</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"reaction"</span><span class="p">,</span> <span class="s2">"span"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"support_shear must be 'reaction' or 'span'"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">npts</span> <span class="o">=</span> <span class="n">npts</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">support_shear</span> <span class="o">=</span> <span class="n">support_shear</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="n">tol</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">shear_points</span> <span class="o">=</span> <span class="n">shear_points</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">vRes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_member_analysis</span><span class="p">(</span><span class="n">beam</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="n">d</span>  <span class="c1"># nodal displacements</span>
@@ -569,6 +600,12 @@
 
         <span class="n">vRes</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">sumL</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_node_P</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_point_loads_on_nodes</span><span class="p">(</span><span class="n">beam</span><span class="p">)</span>
+        <span class="c1"># The loads of each member, in the order they were given.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mbr_loads</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">beam</span><span class="o">.</span><span class="n">no_spans</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">load</span> <span class="ow">in</span> <span class="n">beam</span><span class="o">.</span><span class="n">_loads</span><span class="p">:</span>
+            <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">load</span><span class="o">.</span><span class="n">i_span</span> <span class="o">&lt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">no_spans</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_mbr_loads</span><span class="p">[</span><span class="n">load</span><span class="o">.</span><span class="n">i_span</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">load</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">beam</span><span class="o">.</span><span class="n">no_spans</span><span class="p">):</span>
             <span class="n">kb</span> <span class="o">=</span> <span class="n">beam</span><span class="o">.</span><span class="n">get_span_k</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
             <span class="n">dof_i</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">i</span>
@@ -619,8 +656,16 @@
         <span class="c1"># their exact Euler-Bernoulli diagrams.</span>
         <span class="n">mbr_kf</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">beam</span><span class="p">,</span> <span class="s2">"mbr_kf"</span><span class="p">,</span> <span class="p">[])</span>
         <span class="k">if</span> <span class="n">i_span</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">mbr_kf</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mbr_kf</span><span class="p">[</span><span class="n">i_span</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">loads</span> <span class="o">=</span> <span class="p">[</span><span class="n">ld</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">beam</span><span class="o">.</span><span class="n">_loads</span> <span class="k">if</span> <span class="n">ld</span><span class="o">.</span><span class="n">i_span</span> <span class="o">==</span> <span class="n">i_span</span><span class="p">]</span>
-            <span class="k">return</span> <span class="n">beam</span><span class="o">.</span><span class="n">_foundation</span><span class="p">(</span><span class="n">i_span</span><span class="p">)</span><span class="o">.</span><span class="n">recover</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">loads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">npts</span><span class="p">)</span>
+            <span class="n">fdn</span> <span class="o">=</span> <span class="n">beam</span><span class="o">.</span><span class="n">_foundation</span><span class="p">(</span><span class="n">i_span</span><span class="p">)</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">fdn</span><span class="o">.</span><span class="n">recover</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mbr_loads</span><span class="p">[</span><span class="n">i_span</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">npts</span><span class="p">)</span>
+            <span class="n">V_in</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shear_inside_member</span><span class="p">(</span>
+                <span class="n">i_span</span><span class="p">,</span>
+                <span class="n">res</span><span class="p">,</span>
+                <span class="n">L</span><span class="p">,</span>
+                <span class="n">past_right_end</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">fdn</span><span class="o">.</span><span class="n">right_end_station_is_past</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">npts</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_support_shear</span><span class="p">(</span><span class="n">beam</span><span class="p">,</span> <span class="n">i_span</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">V_in</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">res</span>
 
         <span class="n">dx</span> <span class="o">=</span> <span class="n">L</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">npts</span>
         <span class="n">xr</span> <span class="o">=</span> <span class="n">dx</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">npts</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># uniform interior stations [0, L]</span>
@@ -662,9 +707,7 @@
         <span class="n">Ma</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">Mb</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">kappa_imp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">load</span> <span class="ow">in</span> <span class="n">beam</span><span class="o">.</span><span class="n">_loads</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">load</span><span class="o">.</span><span class="n">i_span</span> <span class="o">!=</span> <span class="n">i_span</span><span class="p">:</span>
-                <span class="k">continue</span>
+        <span class="k">for</span> <span class="n">load</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mbr_loads</span><span class="p">[</span><span class="n">i_span</span><span class="p">]:</span>
             <span class="n">res</span> <span class="o">+=</span> <span class="n">load</span><span class="o">.</span><span class="n">get_mbr_results</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span>
             <span class="n">cnl</span> <span class="o">=</span> <span class="n">load</span><span class="o">.</span><span class="n">get_cnl</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">etype</span><span class="p">)</span>
             <span class="n">Ma</span> <span class="o">+=</span> <span class="n">cnl</span><span class="o">.</span><span class="n">Ma</span>
@@ -681,6 +724,13 @@
             <span class="n">curv</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">M</span> <span class="o">/</span> <span class="n">EI</span>
         <span class="n">curv</span> <span class="o">=</span> <span class="n">curv</span> <span class="o">+</span> <span class="n">kappa_imp</span>
 
+        <span class="c1"># The shear inside the member at its two end stations: a point load</span>
+        <span class="c1"># that sits on an end of the member is not in it.  This is the shear</span>
+        <span class="c1"># of the shear strain below; the shear reported at a support follows</span>
+        <span class="c1"># the ``support_shear`` convention and is set once the deflections</span>
+        <span class="c1"># have been integrated.</span>
+        <span class="n">V_in</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shear_inside_member</span><span class="p">(</span><span class="n">i_span</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span>
+
         <span class="c1"># Shear-deformable (Timoshenko) member: the rotation reported (and used</span>
         <span class="c1"># as the integration constant) is the *cross-section* rotation ``psi``;</span>
         <span class="c1"># the slope of the deflected shape is ``psi + gamma`` with the shear</span>
@@ -691,9 +741,14 @@
             <span class="n">GAv_x</span> <span class="o">=</span> <span class="n">GAv</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">GAv</span><span class="p">,</span> <span class="n">SectionEI</span><span class="p">)</span> <span class="k">else</span> <span class="n">GAv</span>
             <span class="c1"># PyCBA's shear sign is opposite to the (dw/dx = psi + gamma)</span>
             <span class="c1"># convention, so the shear slope enters with a leading minus.</span>
-            <span class="n">gamma</span> <span class="o">=</span> <span class="o">-</span><span class="n">res</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">GAv_x</span>
+            <span class="n">gamma</span> <span class="o">=</span> <span class="o">-</span><span class="n">V_in</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">GAv_x</span>
+            <span class="c1"># The trapezoidal rule is exact for the shear strain of the</span>
+            <span class="c1"># distributed loads, but not across the step at a point load</span>
+            <span class="c1"># within the member; D_step is the difference.</span>
+            <span class="n">D_step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shear_step_deflection</span><span class="p">(</span><span class="n">i_span</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">L</span><span class="p">,</span> <span class="n">GAv_x</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">gamma</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="n">D_step</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="c1"># Shear deformation forces the boundary-condition integration for a</span>
         <span class="c1"># released member (the closed-form rotation correction is</span>
@@ -703,27 +758,40 @@
             <span class="nb">isinstance</span><span class="p">(</span><span class="n">EI</span><span class="p">,</span> <span class="n">SectionEI</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">kappa_imp</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="ow">or</span> <span class="n">GAv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="p">)</span>
 
-        <span class="c1"># Provisional cross-section rotation from the bending curvature.</span>
-        <span class="n">psi_prov</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">curv</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">int_kw</span><span class="p">)</span>
+        <span class="c1"># A prismatic member with no imposed curvature has its rotation and</span>
+        <span class="c1"># deflection in closed form: each load (and the pair of end moments)</span>
+        <span class="c1"># carries those of a simple span, which ``res`` has superposed, and the</span>
+        <span class="c1"># member adds the chord between the deflections of its two nodes.</span>
+        <span class="c1"># Nothing is integrated for the bending, so the deflection at the far</span>
+        <span class="c1"># node is the nodal value whatever the number of stations.</span>
+        <span class="n">EI_const</span> <span class="o">=</span> <span class="n">_constant_rigidity</span><span class="p">(</span><span class="n">EI</span><span class="p">)</span>
+        <span class="n">closed_form</span> <span class="o">=</span> <span class="n">EI_const</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">kappa_imp</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">etype</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">use_bc</span><span class="p">:</span>
-            <span class="c1"># Recover the i-end rotation from the kinematic BC D(L) = d[2],</span>
-            <span class="c1"># valid for any EI(x), GAv(x) and curvature field.</span>
-            <span class="n">slope_prov</span> <span class="o">=</span> <span class="n">psi_prov</span> <span class="o">+</span> <span class="n">gamma</span>
-            <span class="n">D_prov</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">slope_prov</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">int_kw</span><span class="p">)</span>
-            <span class="n">psi_i</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">D_prov</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">L</span>
-            <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_prov</span> <span class="o">+</span> <span class="n">psi_i</span>
-        <span class="k">elif</span> <span class="n">etype</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="c1"># Euler–Bernoulli closed-form release correction (no shear).</span>
-            <span class="n">theta</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">L</span>
-            <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">L</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">EI</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">f</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span> <span class="o">+</span> <span class="p">(</span><span class="n">Ma</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">Mb</span><span class="p">))</span>
-            <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_prov</span> <span class="o">+</span> <span class="p">(</span><span class="n">theta</span> <span class="o">-</span> <span class="n">phi</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">closed_form</span><span class="p">:</span>
+            <span class="n">xs</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">GAv_const</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">GAv</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_constant_rigidity</span><span class="p">(</span><span class="n">GAv</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">GAv</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">D_shear</span><span class="p">,</span> <span class="n">D_shear_end</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+            <span class="k">elif</span> <span class="n">GAv_const</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># Shear deflection: the shear strain integrated from the left</span>
+                <span class="c1"># end, exactly across the point loads.</span>
+                <span class="n">D_shear</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">gamma</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">int_kw</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">D_step</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">D_shear</span> <span class="o">=</span> <span class="n">D_shear</span> <span class="o">+</span> <span class="n">D_step</span>
+                <span class="n">D_shear_end</span> <span class="o">=</span> <span class="n">D_shear</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Constant shear rigidity: the integral of the shear is the</span>
+                <span class="c1"># change in moment, less the steps of any applied moments.</span>
+                <span class="n">D_shear</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">_moment_less_steps</span><span class="p">(</span><span class="n">i_span</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span> <span class="o">/</span> <span class="n">GAv_const</span>
+                <span class="n">D_shear_end</span> <span class="o">=</span> <span class="n">D_shear</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="c1"># Rigid-body rotation that closes the deflection on the far node.</span>
+            <span class="n">chord</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">D_shear_end</span><span class="p">)</span> <span class="o">/</span> <span class="n">L</span>
+            <span class="n">psi</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">EI_const</span> <span class="o">+</span> <span class="n">chord</span>
+            <span class="n">D</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">D</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">EI_const</span> <span class="o">+</span> <span class="n">chord</span> <span class="o">*</span> <span class="n">xs</span> <span class="o">+</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">D_shear</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># No release: the i-end cross-section rotation is the nodal DOF.</span>
-            <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_prov</span> <span class="o">+</span> <span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-
-        <span class="n">slope</span> <span class="o">=</span> <span class="n">psi</span> <span class="o">+</span> <span class="n">gamma</span>
-        <span class="n">D</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">slope</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">int_kw</span><span class="p">)</span> <span class="o">+</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">psi</span><span class="p">,</span> <span class="n">D</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_integrate_curvature</span><span class="p">(</span>
+                <span class="n">curv</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">D_step</span><span class="p">,</span> <span class="n">int_kw</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">use_bc</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">EI</span><span class="p">,</span> <span class="n">Ma</span><span class="p">,</span> <span class="n">Mb</span>
+            <span class="p">)</span>
 
         <span class="n">res</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">psi</span>
         <span class="n">res</span><span class="o">.</span><span class="n">D</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">D</span>
@@ -740,7 +808,188 @@
         <span class="n">res</span><span class="o">.</span><span class="n">D</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">D</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">res</span><span class="o">.</span><span class="n">D</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">D</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_support_shear</span><span class="p">(</span><span class="n">beam</span><span class="p">,</span> <span class="n">i_span</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">V_in</span><span class="p">)</span>
+
         <span class="k">return</span> <span class="n">res</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_integrate_curvature</span><span class="p">(</span>
+        <span class="n">curv</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">D_step</span><span class="p">,</span> <span class="n">int_kw</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">use_bc</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">EI</span><span class="p">,</span> <span class="n">Ma</span><span class="p">,</span> <span class="n">Mb</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Rotation and deflection at the stations of a member by integration of</span>
+<span class="sd">        its curvature (and shear strain): the path for a member whose flexural</span>
+<span class="sd">        rigidity varies along it, or that has an imposed curvature.  The</span>
+<span class="sd">        trapezoidal rule leaves an error of the order of the square of the</span>
+<span class="sd">        station spacing.</span>
+<span class="sd">        """</span>
+        <span class="c1"># Provisional cross-section rotation from the bending curvature.</span>
+        <span class="n">psi_prov</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">curv</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">int_kw</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">etype</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">use_bc</span><span class="p">:</span>
+            <span class="c1"># Recover the i-end rotation from the kinematic BC D(L) = d[2],</span>
+            <span class="c1"># valid for any EI(x), GAv(x) and curvature field.</span>
+            <span class="n">slope_prov</span> <span class="o">=</span> <span class="n">psi_prov</span> <span class="o">+</span> <span class="n">gamma</span>
+            <span class="n">D_prov</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">slope_prov</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">int_kw</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">D_step</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">D_prov</span> <span class="o">=</span> <span class="n">D_prov</span> <span class="o">+</span> <span class="n">D_step</span>
+            <span class="n">psi_i</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">D_prov</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">L</span>
+            <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_prov</span> <span class="o">+</span> <span class="n">psi_i</span>
+        <span class="k">elif</span> <span class="n">etype</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># Euler–Bernoulli closed-form release correction (no shear).</span>
+            <span class="n">theta</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">L</span>
+            <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">L</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">EI</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">f</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span> <span class="o">+</span> <span class="p">(</span><span class="n">Ma</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">Mb</span><span class="p">))</span>
+            <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_prov</span> <span class="o">+</span> <span class="p">(</span><span class="n">theta</span> <span class="o">-</span> <span class="n">phi</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># No release: the i-end cross-section rotation is the nodal DOF.</span>
+            <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_prov</span> <span class="o">+</span> <span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="n">slope</span> <span class="o">=</span> <span class="n">psi</span> <span class="o">+</span> <span class="n">gamma</span>
+        <span class="n">D</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">cumulative_trapezoid</span><span class="p">(</span><span class="n">slope</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">int_kw</span><span class="p">)</span> <span class="o">+</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">D_step</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">D</span> <span class="o">=</span> <span class="n">D</span> <span class="o">+</span> <span class="n">D_step</span>
+        <span class="k">return</span> <span class="n">psi</span><span class="p">,</span> <span class="n">D</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_point_loads_on_nodes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">beam</span><span class="p">:</span> <span class="n">Beam</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The total point load that sits on each node of the beam (within</span>
+<span class="sd">        ``tol``), from the members on either side of it, by node index.</span>
+<span class="sd">        """</span>
+        <span class="n">tol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span>
+        <span class="n">node_P</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">load</span> <span class="ow">in</span> <span class="n">beam</span><span class="o">.</span><span class="n">_loads</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">load</span><span class="p">,</span> <span class="n">LoadPL</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">load</span><span class="o">.</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tol</span><span class="p">:</span>
+                <span class="n">node</span> <span class="o">=</span> <span class="n">load</span><span class="o">.</span><span class="n">i_span</span>
+            <span class="k">elif</span> <span class="nb">abs</span><span class="p">(</span><span class="n">load</span><span class="o">.</span><span class="n">a</span> <span class="o">-</span> <span class="n">beam</span><span class="o">.</span><span class="n">mbr_lengths</span><span class="p">[</span><span class="n">load</span><span class="o">.</span><span class="n">i_span</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="n">tol</span><span class="p">:</span>
+                <span class="n">node</span> <span class="o">=</span> <span class="n">load</span><span class="o">.</span><span class="n">i_span</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">node_P</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">node_P</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">load</span><span class="o">.</span><span class="n">P</span>
+        <span class="k">return</span> <span class="n">node_P</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_moment_less_steps</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">i_span</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">res</span><span class="p">:</span> <span class="n">MemberResults</span><span class="p">,</span> <span class="n">L</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The integral of the shear from the left end of the member to each of</span>
+<span class="sd">        its stations: the moment there less the moment at the left end, with</span>
+<span class="sd">        the step of each applied moment load taken out (a moment load steps</span>
+<span class="sd">        the moment and leaves the shear as it is).</span>
+<span class="sd">        """</span>
+        <span class="n">xs</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">M</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">M</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">load</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mbr_loads</span><span class="p">[</span><span class="n">i_span</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">load</span><span class="p">,</span> <span class="n">LoadML</span><span class="p">):</span>
+                <span class="c1"># The step as LoadML.get_mbr_results evaluates it.</span>
+                <span class="n">at_step</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">load</span><span class="o">.</span><span class="n">a</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">load</span><span class="o">.</span><span class="n">a</span> <span class="o">==</span> <span class="n">L</span> <span class="k">else</span> <span class="mf">0.5</span>
+                <span class="n">M</span> <span class="o">+=</span> <span class="n">load</span><span class="o">.</span><span class="n">M</span> <span class="o">*</span> <span class="n">load</span><span class="o">.</span><span class="n">H</span><span class="p">(</span><span class="n">xs</span> <span class="o">-</span> <span class="n">load</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">at_step</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">M</span> <span class="o">-</span> <span class="n">M</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_shear_step_deflection</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">i_span</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">xs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">L</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">GAv_x</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The part of the shear deflection of a shear-deformable member that the</span>
+<span class="sd">        trapezoidal integration of the shear strain misses at the point loads</span>
+<span class="sd">        within the member, at the stations ``xs``.</span>
+
+<span class="sd">        A point load ``P`` at ``a`` steps the shear strain by ``P/GAv``.  Over</span>
+<span class="sd">        the interval of stations ``[x_k, x_k+1]`` that holds the load the</span>
+<span class="sd">        trapezoidal rule takes the step over half the interval; it acts over</span>
+<span class="sd">        ``x_k+1 - a``.  The difference is carried by every station beyond the</span>
+<span class="sd">        load.  Returns ``None`` where no point load lies within the member, so</span>
+<span class="sd">        that such a member is integrated as before.</span>
+<span class="sd">        """</span>
+        <span class="n">tol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span>
+        <span class="n">D_step</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">load</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mbr_loads</span><span class="p">[</span><span class="n">i_span</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">load</span><span class="p">,</span> <span class="n">LoadPL</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="n">load</span><span class="o">.</span><span class="n">a</span>
+            <span class="k">if</span> <span class="n">a</span> <span class="o">&lt;=</span> <span class="n">tol</span> <span class="ow">or</span> <span class="n">a</span> <span class="o">&gt;=</span> <span class="n">L</span> <span class="o">-</span> <span class="n">tol</span><span class="p">:</span>
+                <span class="k">continue</span>  <span class="c1"># on an end of the member: not in its shear strain</span>
+            <span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"right"</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">xs</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="n">GAv_a</span> <span class="o">=</span> <span class="n">GAv_x</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">GAv_x</span><span class="p">)</span> <span class="k">else</span> <span class="n">GAv_x</span>
+            <span class="n">step</span> <span class="o">=</span> <span class="p">(</span><span class="n">load</span><span class="o">.</span><span class="n">P</span> <span class="o">/</span> <span class="n">GAv_a</span><span class="p">)</span> <span class="o">*</span> <span class="p">((</span><span class="n">xs</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">xs</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">xs</span><span class="p">[</span><span class="n">k</span><span class="p">]))</span>
+            <span class="k">if</span> <span class="n">D_step</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">D_step</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">xs</span><span class="p">))</span>
+            <span class="n">D_step</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:]</span> <span class="o">+=</span> <span class="n">step</span>
+        <span class="k">return</span> <span class="n">D_step</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_shear_inside_member</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">i_span</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">res</span><span class="p">:</span> <span class="n">MemberResults</span><span class="p">,</span>
+        <span class="n">L</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">past_right_end</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The member shear with its two end stations on the member side of any</span>
+<span class="sd">        point load that sits on an end of the member (within ``tol``).</span>
+
+<span class="sd">        The closed-form shear of a point load is ``Va - P*H(x - a)`` with</span>
+<span class="sd">        ``H(0) = 0``: the value on the left of the load at a station that</span>
+<span class="sd">        coincides with it.  For a load on the left end of its member that is</span>
+<span class="sd">        the value outside the member, which includes the load.  Returns</span>
+<span class="sd">        ``res.V`` itself where no point load sits on an end of the member.</span>
+
+<span class="sd">        The stations of a member are padded: index 1 is the station at its</span>
+<span class="sd">        left end and index -2 the station at its right end.  ``past_right_end``</span>
+<span class="sd">        says whether the right-end station lies beyond a load at ``a`` for a</span>
+<span class="sd">        member that is recovered in sub-elements (a Winkler foundation member),</span>
+<span class="sd">        whose comparison is made in the coordinates of a sub-element.</span>
+<span class="sd">        """</span>
+        <span class="n">tol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span>
+        <span class="n">V_in</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">V</span>
+        <span class="k">for</span> <span class="n">load</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mbr_loads</span><span class="p">[</span><span class="n">i_span</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">load</span><span class="p">,</span> <span class="n">LoadPL</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">load</span><span class="o">.</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tol</span><span class="p">:</span>
+                <span class="c1"># Left end: inside the member the load has been taken off.</span>
+                <span class="n">i_stn</span><span class="p">,</span> <span class="n">change</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">load</span><span class="o">.</span><span class="n">P</span>
+                <span class="n">wrong_side</span> <span class="o">=</span> <span class="ow">not</span> <span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">load</span><span class="o">.</span><span class="n">a</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+            <span class="k">elif</span> <span class="nb">abs</span><span class="p">(</span><span class="n">load</span><span class="o">.</span><span class="n">a</span> <span class="o">-</span> <span class="n">L</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tol</span><span class="p">:</span>
+                <span class="c1"># Right end: inside the member the load has not been taken off.</span>
+                <span class="n">i_stn</span><span class="p">,</span> <span class="n">change</span> <span class="o">=</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="n">load</span><span class="o">.</span><span class="n">P</span>
+                <span class="k">if</span> <span class="n">past_right_end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">wrong_side</span> <span class="o">=</span> <span class="n">past_right_end</span><span class="p">(</span><span class="n">load</span><span class="o">.</span><span class="n">a</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">wrong_side</span> <span class="o">=</span> <span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">load</span><span class="o">.</span><span class="n">a</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">wrong_side</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">V_in</span> <span class="ow">is</span> <span class="n">res</span><span class="o">.</span><span class="n">V</span><span class="p">:</span>
+                    <span class="n">V_in</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">V</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+                <span class="n">V_in</span><span class="p">[</span><span class="n">i_stn</span><span class="p">]</span> <span class="o">+=</span> <span class="n">change</span>
+        <span class="k">return</span> <span class="n">V_in</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_support_shear</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">beam</span><span class="p">:</span> <span class="n">Beam</span><span class="p">,</span> <span class="n">i_span</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">res</span><span class="p">:</span> <span class="n">MemberResults</span><span class="p">,</span> <span class="n">V_in</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Set the shear at the end stations of a member that are on a vertical</span>
+<span class="sd">        support with a point load on it, by the ``support_shear`` convention.</span>
+
+<span class="sd">        ``"span"`` reports the shear inside the member (``V_in``): the load is</span>
+<span class="sd">        not in it.  ``"reaction"`` adds the load on the support to the end</span>
+<span class="sd">        shear of each member that meets there, which is the limit of that end</span>
+<span class="sd">        shear as the load approaches the support along the member.  The total</span>
+<span class="sd">        load on the node is used, whichever of the adjacent members holds it.</span>
+<span class="sd">        An end of the member with no vertical support, or with no point load on</span>
+<span class="sd">        it, keeps the closed-form value.</span>
+<span class="sd">        """</span>
+        <span class="n">restraints</span> <span class="o">=</span> <span class="n">beam</span><span class="o">.</span><span class="n">restraints</span>
+        <span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">i_stn</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">((</span><span class="n">i_span</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="n">i_span</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)):</span>
+            <span class="n">P</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node_P</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">P</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">restraints</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">node</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="n">i_stn</span><span class="p">]</span> <span class="o">=</span> <span class="n">V_in</span><span class="p">[</span><span class="n">i_stn</span><span class="p">]</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">support_shear</span> <span class="o">==</span> <span class="s2">"reaction"</span><span class="p">:</span>
+                <span class="n">res</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="n">i_stn</span><span class="p">]</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">P</span>
 
 <div class="viewcode-block" id="BeamResults.at">
 <a class="viewcode-back" href="../../gen/pycba.results.BeamResults.html#pycba.results.BeamResults.at">[docs]</a>

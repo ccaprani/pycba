@@ -1,0 +1,32 @@
+﻿pycba.options
+=============
+
+.. automodule:: pycba.options
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+      :nosignatures:
+   
+      AnalysisOptions
+   
+   
+
+   
+   
+   
+
+
+

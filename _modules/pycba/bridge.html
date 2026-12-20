@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pycba.bridge &#8212; PyCBA 1.0.2 documentation</title>
+    <title>pycba.bridge &#8212; PyCBA 1.1.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1ed6394b"></script>
+    <script src="../../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -48,7 +48,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.2" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -120,8 +120,8 @@
       
     
     
-    <img src="../../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.0.2 documentation - Home"/>
-    <img src="../../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.0.2 documentation - Home"/>
+    <img src="../../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.1.0 documentation - Home"/>
+    <img src="../../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.1.0 documentation - Home"/>
   
   
 </a></div>
@@ -441,6 +441,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeamAnalysis</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnalysisOptions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">Envelopes</span><span class="p">,</span> <span class="n">BeamResults</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.vehicle</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vehicle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.load</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_LM</span>
@@ -567,6 +568,7 @@
         <span class="n">R</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
         <span class="n">eletype</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">GAv</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">options</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">AnalysisOptions</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Create and add a beam to a bridge analysis</span>
@@ -585,13 +587,19 @@
 <span class="sd">            Transverse shear rigidity ``G·A_v`` of each span.  When given, the</span>
 <span class="sd">            bridge is analysed with shear-deformable Timoshenko elements; the</span>
 <span class="sd">            default (``None``) uses Euler–Bernoulli elements.</span>
+<span class="sd">        options : Optional[AnalysisOptions]</span>
+<span class="sd">            The numerical settings of the analysis (see</span>
+<span class="sd">            :class:`pycba.options.AnalysisOptions`).  Defaults to a new</span>
+<span class="sd">            ``AnalysisOptions()``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ba : BeamAnalysis</span>
 <span class="sd">            A :class:`pycba.analysis.BeamAnalysis` object.</span>
 <span class="sd">        """</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ba</span> <span class="o">=</span> <span class="n">BeamAnalysis</span><span class="p">(</span><span class="n">L</span><span class="o">=</span><span class="n">L</span><span class="p">,</span> <span class="n">EI</span><span class="o">=</span><span class="n">EI</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">,</span> <span class="n">eletype</span><span class="o">=</span><span class="n">eletype</span><span class="p">,</span> <span class="n">GAv</span><span class="o">=</span><span class="n">GAv</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ba</span> <span class="o">=</span> <span class="n">BeamAnalysis</span><span class="p">(</span>
+            <span class="n">L</span><span class="o">=</span><span class="n">L</span><span class="p">,</span> <span class="n">EI</span><span class="o">=</span><span class="n">EI</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">,</span> <span class="n">eletype</span><span class="o">=</span><span class="n">eletype</span><span class="p">,</span> <span class="n">GAv</span><span class="o">=</span><span class="n">GAv</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">options</span>
+        <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">static_LM</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">beam</span><span class="o">.</span><span class="n">loads</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ba</span></div>
 
@@ -724,6 +732,11 @@
 <span class="sd">        for :meth:`critical_values`.  A pre-resolved ``dict`` is used as-is; any</span>
 <span class="sd">        other spec is resolved with :func:`resolve_shear_points`.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">shear_points</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">dv</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Nothing asked for this run: use the sections of the options.</span>
+            <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">options</span>
+            <span class="n">shear_points</span><span class="p">,</span> <span class="n">dv</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">shear_points</span><span class="p">,</span> <span class="n">opts</span><span class="o">.</span><span class="n">dv</span>
+
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">shear_points</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
             <span class="n">sp</span> <span class="o">=</span> <span class="n">shear_points</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">shear_points_x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([])</span>
@@ -895,6 +908,9 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">vResults</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">beam_results</span><span class="p">)</span>
         <span class="k">finally</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">shear_points</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="c1"># Leave the beam with its own loads, not the axles of the last</span>
+            <span class="c1"># vehicle position, so that the beam can be used again.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">set_loads</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">static_LM</span><span class="p">)</span>
 
         <span class="n">env</span> <span class="o">=</span> <span class="n">Envelopes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">vResults</span><span class="p">)</span>
 
@@ -1046,6 +1062,9 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">vResults</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">beam_results</span><span class="p">)</span>
         <span class="k">finally</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">shear_points</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="c1"># Leave the beam with its own loads, not the axles of the last</span>
+            <span class="c1"># vehicle position, so that the beam can be used again.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">set_loads</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">static_LM</span><span class="p">)</span>
 
         <span class="n">env</span> <span class="o">=</span> <span class="n">Envelopes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">vResults</span><span class="p">)</span>
 
@@ -1086,6 +1105,19 @@
 <span class="sd">            A dictionary of dictionaries containing the critical values (i.e. extremes)</span>
 <span class="sd">            of each of the load effects, both maximum and minimum, along with</span>
 <span class="sd">            coincident values of the other effect.</span>
+
+<span class="sd">            Where shear points were requested (``dv`` or ``shear_points``, for</span>
+<span class="sd">            the run or in the options of the beam analysis), the dictionary</span>
+<span class="sd">            also holds ``"shear_points"``, the shear envelopes on each side of</span>
+<span class="sd">            every section, and ``"Vcrit"``, the critical shear: the largest</span>
+<span class="sd">            shear in magnitude over those sections.  ``"Vcrit"`` gives the</span>
+<span class="sd">            signed value (``"val"``), the section (``"at"``), the side of the</span>
+<span class="sd">            section on which it occurs (``"limit"``), the vehicle position(s)</span>
+<span class="sd">            (``"pos"``), the coincident moment (``"Mco"``), and the support the</span>
+<span class="sd">            section belongs to and the side of that support it lies on</span>
+<span class="sd">            (``"support"``, ``"side"``).  Sections passed to a run as an</span>
+<span class="sd">            already-resolved ``{member: local coordinates}`` mapping are</span>
+<span class="sd">            analysed but not reported here.</span>
 <span class="sd">        """</span>
 
         <span class="n">crit_values</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1167,6 +1199,7 @@
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shear_points_x</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">support_xs</span> <span class="o">=</span> <span class="n">_vertical_support_xs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ba</span><span class="o">.</span><span class="n">beam</span><span class="p">)</span>
             <span class="n">sp_block</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="n">stations</span> <span class="o">=</span> <span class="p">{}</span>
             <span class="k">for</span> <span class="n">xg</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shear_points_x</span><span class="p">:</span>
                 <span class="n">left</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">x</span> <span class="o">&lt;</span> <span class="n">xg</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
                 <span class="n">right</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">xg</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
@@ -1174,6 +1207,7 @@
                     <span class="k">continue</span>
                 <span class="n">il</span> <span class="o">=</span> <span class="n">left</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="n">left</span><span class="p">])]</span>
                 <span class="n">ir</span> <span class="o">=</span> <span class="n">right</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="n">right</span><span class="p">])]</span>
+                <span class="n">stations</span><span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">xg</span><span class="p">)]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"left"</span><span class="p">:</span> <span class="n">il</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">:</span> <span class="n">ir</span><span class="p">}</span>
                 <span class="n">entry</span> <span class="o">=</span> <span class="p">{</span>
                     <span class="s2">"Vmax"</span><span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">Vmax</span><span class="p">[</span><span class="n">il</span><span class="p">],</span> <span class="n">env</span><span class="o">.</span><span class="n">Vmax</span><span class="p">[</span><span class="n">ir</span><span class="p">]),</span>
                     <span class="s2">"Vmin"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">Vmin</span><span class="p">[</span><span class="n">il</span><span class="p">],</span> <span class="n">env</span><span class="o">.</span><span class="n">Vmin</span><span class="p">[</span><span class="n">ir</span><span class="p">]),</span>
@@ -1189,6 +1223,35 @@
                     <span class="n">entry</span><span class="p">[</span><span class="s2">"side"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"left"</span> <span class="k">if</span> <span class="n">xg</span> <span class="o">&lt;</span> <span class="n">sx</span> <span class="k">else</span> <span class="s2">"right"</span>
                 <span class="n">sp_block</span><span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">xg</span><span class="p">)]</span> <span class="o">=</span> <span class="n">entry</span>
             <span class="n">crit_values</span><span class="p">[</span><span class="s2">"shear_points"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sp_block</span>
+
+            <span class="c1"># The critical shear: the largest shear in magnitude over the</span>
+            <span class="c1"># sections, on either side of each, with the section, the side and</span>
+            <span class="c1"># the vehicle position(s) that give it.</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">for</span> <span class="n">xg</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">sp_block</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">for</span> <span class="n">limit</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"left"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">which</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Vmax"</span><span class="p">,</span> <span class="s2">"Vmin"</span><span class="p">):</span>
+                        <span class="n">val</span> <span class="o">=</span> <span class="n">entry</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">which</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">limit</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+                        <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">val</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">abs</span><span class="p">(</span><span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+                            <span class="n">best</span> <span class="o">=</span> <span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="n">xg</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">which</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">val</span><span class="p">,</span> <span class="n">xg</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">which</span> <span class="o">=</span> <span class="n">best</span>
+                <span class="n">i_stn</span> <span class="o">=</span> <span class="n">stations</span><span class="p">[</span><span class="n">xg</span><span class="p">][</span><span class="n">limit</span><span class="p">]</span>
+                <span class="n">vcrit</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="s2">"val"</span><span class="p">:</span> <span class="n">val</span><span class="p">,</span>
+                    <span class="s2">"at"</span><span class="p">:</span> <span class="n">xg</span><span class="p">,</span>
+                    <span class="s2">"limit"</span><span class="p">:</span> <span class="n">limit</span><span class="p">,</span>
+                    <span class="s2">"pos"</span><span class="p">:</span> <span class="p">[</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">pos</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+                        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">res</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">vResults</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="n">i_stn</span><span class="p">],</span> <span class="n">val</span><span class="p">)</span>
+                    <span class="p">],</span>
+                    <span class="s2">"Mco"</span><span class="p">:</span> <span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">Mco_Vmax</span> <span class="k">if</span> <span class="n">which</span> <span class="o">==</span> <span class="s2">"Vmax"</span> <span class="k">else</span> <span class="n">env</span><span class="o">.</span><span class="n">Mco_Vmin</span><span class="p">)[</span><span class="n">i_stn</span><span class="p">],</span>
+                <span class="p">}</span>
+                <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"support"</span><span class="p">,</span> <span class="s2">"side"</span><span class="p">):</span>
+                    <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">sp_block</span><span class="p">[</span><span class="n">xg</span><span class="p">]:</span>
+                        <span class="n">vcrit</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">sp_block</span><span class="p">[</span><span class="n">xg</span><span class="p">][</span><span class="n">key</span><span class="p">]</span>
+                <span class="n">crit_values</span><span class="p">[</span><span class="s2">"Vcrit"</span><span class="p">]</span> <span class="o">=</span> <span class="n">vcrit</span>
 
         <span class="k">return</span> <span class="n">crit_values</span></div>
 

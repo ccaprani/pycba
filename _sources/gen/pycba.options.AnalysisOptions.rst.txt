@@ -1,0 +1,36 @@
+pycba.options.AnalysisOptions
+=============================
+
+.. currentmodule:: pycba.options
+
+.. autoclass:: AnalysisOptions
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+      :nosignatures:
+   
+      ~AnalysisOptions.as_dict
+      ~AnalysisOptions.copy
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~AnalysisOptions.dv
+      ~AnalysisOptions.npts
+      ~AnalysisOptions.shear_points
+      ~AnalysisOptions.support_shear
+      ~AnalysisOptions.tol
+   
+   

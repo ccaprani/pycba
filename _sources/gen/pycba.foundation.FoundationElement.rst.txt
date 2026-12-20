@@ -18,6 +18,7 @@ pycba.foundation.FoundationElement
    
       ~FoundationElement.recover
       ~FoundationElement.ref
+      ~FoundationElement.right_end_station_is_past
    
    
 

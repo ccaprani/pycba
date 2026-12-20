@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pycba.analysis &#8212; PyCBA 1.0.2 documentation</title>
+    <title>pycba.analysis &#8212; PyCBA 1.1.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1ed6394b"></script>
+    <script src="../../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -48,7 +48,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.2" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -120,8 +120,8 @@
       
     
     
-    <img src="../../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.0.2 documentation - Home"/>
-    <img src="../../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.0.2 documentation - Home"/>
+    <img src="../../_static/pycba_logo.png" class="logo__image only-light" alt="PyCBA 1.1.0 documentation - Home"/>
+    <img src="../../_static/pycba_logo.png" class="logo__image only-dark pst-js-only" alt="PyCBA 1.1.0 documentation - Home"/>
   
   
 </a></div>
@@ -476,6 +476,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.beam</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beam</span><span class="p">,</span> <span class="n">LoadMatrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnalysisOptions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeamResults</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.load</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_LM</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.section</span><span class="w"> </span><span class="kn">import</span> <span class="n">SectionEI</span>
@@ -514,6 +515,7 @@
         <span class="n">supports</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">GAv</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">SectionEI</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">kf</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">options</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">AnalysisOptions</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Construct a beam analysis object.</span>
@@ -602,6 +604,13 @@
 <span class="sd">            applies to all spans, otherwise one entry per span (each ``None`` or</span>
 <span class="sd">            a modulus).  Supported for prismatic, fixed-fixed spans without</span>
 <span class="sd">            ``GAv``, carrying UDL / point / partial-UDL loads.</span>
+<span class="sd">        options : AnalysisOptions, optional</span>
+<span class="sd">            The numerical settings of the analysis: the number of evaluation</span>
+<span class="sd">            points, the geometric tolerance, the shear convention at a support</span>
+<span class="sd">            under a point load, and the critical shear sections (see</span>
+<span class="sd">            :class:`pycba.options.AnalysisOptions`).  The object is held as</span>
+<span class="sd">            :attr:`options` and may be changed afterwards.  Defaults to a new</span>
+<span class="sd">            ``AnalysisOptions()``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -610,7 +619,7 @@
 <span class="sd">            ``D`` have different lengths, or ``EI`` is not scalar and its length</span>
 <span class="sd">            differs from ``len(L)``.</span>
 <span class="sd">        """</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">npts</span> <span class="o">=</span> <span class="mi">100</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">options</span> <span class="o">=</span> <span class="n">options</span> <span class="k">if</span> <span class="n">options</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">AnalysisOptions</span><span class="p">()</span>
         <span class="c1"># Optional per-member "shear point" sections (0-based member index -&gt;</span>
         <span class="c1"># member-local coordinates) spliced into the evaluation grid so the</span>
         <span class="c1"># shear is recovered exactly either side of each section.  ``None``</span>
@@ -634,6 +643,7 @@
             <span class="n">GAv</span><span class="o">=</span><span class="n">GAv</span><span class="p">,</span>
             <span class="n">kf</span><span class="o">=</span><span class="n">kf</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">tol</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="o">.</span><span class="n">no_members</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_no_nodes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n</span> <span class="o">+</span> <span class="mi">1</span>
@@ -642,6 +652,18 @@
         <span class="c1"># check is not repeated across looped analyses (e.g. a moving load)</span>
         <span class="c1"># unless the structure itself changes.  ``None`` = never checked.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_checked_version</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">npts</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        int : Number of evaluation points along each member; shorthand for</span>
+<span class="sd">        ``options.npts``.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">npts</span>
+
+    <span class="nd">@npts</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">npts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">npts</span> <span class="o">=</span> <span class="n">value</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">beam_results</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BeamResults</span><span class="p">:</span>
@@ -704,6 +726,7 @@
 <span class="sd">        Provides direct access to span geometry, stiffness matrices,</span>
 <span class="sd">        restraints, and prescribed displacements.</span>
 <span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">tol</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span>
 
 <div class="viewcode-block" id="BeamAnalysis.set_loads">
@@ -913,6 +936,9 @@
         <span class="k">if</span> <span class="n">npts</span> <span class="ow">and</span> <span class="n">npts</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">npts</span> <span class="o">=</span> <span class="n">npts</span>
 
+        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">tol</span>
+
         <span class="n">restraints</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="o">.</span><span class="n">restraints</span>
         <span class="n">d_presc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="o">.</span><span class="n">prescribed_displacements</span>
         <span class="n">fU</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forces</span><span class="p">()</span>
@@ -929,8 +955,24 @@
         <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="p">(</span><span class="n">ksys</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
         <span class="n">r</span><span class="p">,</span> <span class="n">rs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reactions</span><span class="p">(</span><span class="n">ksysU</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">fU</span><span class="p">)</span>
 
+        <span class="c1"># Shear-point sections: those armed for this analysis (by a moving-load</span>
+        <span class="c1"># run), otherwise those of the options (``dv`` / ``shear_points``).</span>
+        <span class="n">sp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shear_points</span>
+        <span class="k">if</span> <span class="n">sp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">opts</span><span class="o">.</span><span class="n">dv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">opts</span><span class="o">.</span><span class="n">shear_points</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">.bridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_shear_points</span>
+
+            <span class="n">sp</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">resolve_shear_points</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="p">,</span> <span class="n">opts</span><span class="o">.</span><span class="n">shear_points</span><span class="p">,</span> <span class="n">opts</span><span class="o">.</span><span class="n">dv</span><span class="p">)</span>
+            <span class="n">sp</span> <span class="o">=</span> <span class="n">sp</span> <span class="ow">or</span> <span class="kc">None</span>
+
         <span class="bp">self</span><span class="o">.</span><span class="n">_beam_results</span> <span class="o">=</span> <span class="n">BeamResults</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">npts</span><span class="p">,</span> <span class="n">rs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">shear_points</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_beam</span><span class="p">,</span>
+            <span class="n">d</span><span class="p">,</span>
+            <span class="n">r</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">npts</span><span class="p">,</span>
+            <span class="n">rs</span><span class="p">,</span>
+            <span class="n">sp</span><span class="p">,</span>
+            <span class="n">support_shear</span><span class="o">=</span><span class="n">opts</span><span class="o">.</span><span class="n">support_shear</span><span class="p">,</span>
+            <span class="n">tol</span><span class="o">=</span><span class="n">opts</span><span class="o">.</span><span class="n">tol</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="mi">0</span></div>
 
