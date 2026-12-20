@@ -114,6 +114,49 @@ def test_as5100_300la_matches_la_rail():
     assert np.allclose(a.axw, b.axw) and np.allclose(a.axs, b.axs)
 
 
+@pytest.mark.parametrize("spacing", [12, 15, 20])
+@pytest.mark.parametrize("count", [1, 3, 10])
+def test_la_rail_uniform_spacing_vector(spacing, count):
+    scalar = VL.AU.get_la_rail(count, spacing)
+    vector = VL.AU.get_la_rail(axle_group_spacing=np.full(count - 1, spacing))
+    np.testing.assert_array_equal(vector.axs, scalar.axs)
+    np.testing.assert_array_equal(vector.axw, scalar.axw)
+    assert vector.NoAxles == 1 + 4 * count
+
+
+def test_la_rail_default_train():
+    train = VL.AU.get_la_rail()
+    _check(train, [360] + [300] * 40, [2.0, 1.7, 1.1, 1.7] + [7.5, 1.7, 1.1, 1.7] * 9)
+
+
+def test_la_rail_mixed_group_positions_and_weights():
+    spacings = [12, 20, 15.5]
+    train = VL.AU.get_la_rail(4, spacings, axle_weight=250)
+    expected = (
+        [0.0]
+        + [2.0, 3.7, 4.8, 6.5]
+        + [14.0, 15.7, 16.8, 18.5]
+        + [34.0, 35.7, 36.8, 38.5]
+        + [49.5, 51.2, 52.3, 54.0]
+    )
+    np.testing.assert_allclose(train.axle_coords, expected, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(train.axw, [300] + [250] * 16)
+    train_300la = VL.AU.get_300la(axle_group_spacing=spacings)
+    np.testing.assert_allclose(train_300la.axle_coords, expected, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(train_300la.axw, [360] + [300] * 16)
+
+
+@pytest.mark.parametrize("spacings", [[12, 11.9], [20.1, 15], [12, np.nan], [[15]]])
+def test_la_rail_invalid_spacing_vector(spacings):
+    with pytest.raises(ValueError):
+        VL.AU.get_la_rail(axle_group_spacing=spacings)
+
+
+def test_la_rail_inconsistent_group_count():
+    with pytest.raises(ValueError):
+        VL.AU.get_la_rail(axle_group_count=2, axle_group_spacing=[15, 18])
+
+
 # --------------------------------------------------------------------------- #
 # End-to-end
 # --------------------------------------------------------------------------- #
@@ -134,3 +177,29 @@ def test_models_run_in_a_bridge_analysis():
     ):
         env = cba.BridgeAnalysis(ba, veh).run_vehicle(2.0)
         assert np.all(np.isfinite(env.Mmax)) and env.Mmax.max() > 0
+
+
+def test_la_rail_mixed_spacing_reaction_superposition():
+    spans = [40.0, 50.0, 40.0]
+    supports = [-1, 0] * 4
+    beam = cba.BeamAnalysis(spans, 1e8, supports)
+    train = VL.AU.get_la_rail(axle_group_spacing=[12, 20, 15.5])
+    reactions = cba.BridgeAnalysis(beam, train).static_vehicle(92.5).R
+
+    # Locate each axle by hand within its span, with the lead axle at x = 92.5 m.
+    # Solve a separate beam for each point load and sum the four support reactions.
+    span_loads = [
+        (3, 360, [2.5]),
+        (3, 300, [0.5]),
+        (2, 300, [48.8, 47.7, 46.0, 38.5, 36.8, 35.7, 34.0]),
+        (2, 300, [18.5, 16.8, 15.7, 14.0, 3.0, 1.3, 0.2]),
+        (1, 300, [38.5]),
+    ]
+    expected = np.zeros(4)
+    for member, weight, offsets in span_loads:
+        for offset in offsets:
+            single = cba.BeamAnalysis(spans, 1e8, supports)
+            single.add_pl(member, weight, offset)
+            single.analyze()
+            expected += single.beam_results.R
+    np.testing.assert_allclose(reactions, expected, rtol=1e-12, atol=1e-9)

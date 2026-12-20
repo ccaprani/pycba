@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- `VehicleLibrary.AU.get_la_rail` and `get_300la` accept a vector of centre-to-centre spacings between successive axle groups (12–20 m each). With a vector, the group count can be inferred. A scalar still applies the same spacing throughout the train.
+
 ## 1.0.2 — 2026-09-05
 
 ### Fixed
