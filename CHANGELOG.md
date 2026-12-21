@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Result panel order**: `BeamAnalysis.plot_results(panels=...)` draws the listed panels top to bottom, from `"beam"`, `"reactions"`, `"M"`, `"V"` and `"D"`, e.g. `panels=("reactions", "V", "M", "D")`. Without `panels` the layout and the output are unchanged.
+- **Deflected shape on the schematic**: `BeamAnalysis.plot_deflected_beam()` draws the beam with its supports and loads and the deflected shape over it. The shape is magnified (`magnification="auto"` scales the largest deflection to the height of a support glyph, or pass a number), and a compact scale bar reads the true deflection in display units.
+- `plot_bmd`, `plot_sfd` and `plot_dsd` take `decorate=True` to set up a supplied axis (zero line, grid, labels and, for the bending moment, the inverted axis), and `plot_bmd` and `plot_sfd` take `shade=True` for the shaded style of `plot_results()`. With an existing `ax` they still add only the curve by default.
+- **Tutorial**: the visualisation notebook uses the new panel order and deflected-shape methods.
+
 ## 1.1.0 — 2026-12-20
 
 ### Features

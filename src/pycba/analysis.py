@@ -941,6 +941,7 @@ class BeamAnalysis:
         figsize=None,
         backend=None,
         show_reactions: bool = True,
+        panels=None,
     ):
         """
         Plot bending moment, shear force, and deflection diagrams.
@@ -953,6 +954,16 @@ class BeamAnalysis:
 
         Parameters
         ----------
+        panels : sequence of str, optional
+            The panels to draw, top to bottom, all sharing the x-axis.  Each
+            entry is one of ``"beam"`` (the loaded-beam schematic),
+            ``"reactions"`` (the support reactions), ``"M"`` (bending moment),
+            ``"V"`` (shear force) and ``"D"`` (deflection), and each may appear
+            once, e.g. ``panels=("reactions", "V", "M", "D")``.  When given it
+            replaces ``show_beam`` and ``show_reactions``.  The default
+            (``None``) keeps the usual layout: the schematic (if
+            ``show_beam``), bending moment, shear force, deflection, then the
+            reactions (if ``show_reactions``).
         show_beam : bool
             Draw the beam/loading schematic as a top panel above the result
             diagrams (default ``True``).  Set ``False`` for the bare
@@ -984,7 +995,14 @@ class BeamAnalysis:
             With ``backend="plotly"`` a single ``plotly.graph_objects.Figure``
             is returned instead of the ``(figure, axes)`` pair.
         numpy.ndarray of matplotlib.axes.Axes
-            The panel axes (length 4 when ``show_beam`` is ``True``, else 3).
+            The panel axes, in the order drawn (by default 5: schematic,
+            moment, shear, deflection and reactions; fewer when ``show_beam``
+            or ``show_reactions`` is ``False``, or as listed in ``panels``).
+
+        Raises
+        ------
+        ValueError
+            If ``panels`` is empty, repeats a panel, or names an unknown panel.
 
         Notes
         -----
@@ -994,6 +1012,8 @@ class BeamAnalysis:
         from .units import resolve
         from .plotting import resolve_backend
 
+        if panels is not None:
+            panels = _check_panels(panels)
         if self._beam_results is None:
             print("Nothing to plot - run analysis first")
             return None
@@ -1006,16 +1026,16 @@ class BeamAnalysis:
                 defl=self._beam_results.deflection_curve(),
             )
         us = resolve(units)
-        res = self._beam_results.results
-        L = self._beam.length
+        if panels is None:
+            panels = (
+                (("beam",) if show_beam else ())
+                + ("M", "V", "D")
+                + (("reactions",) if show_reactions else ())
+            )
 
-        # Slim schematic strips (~0.6) top and/or bottom around the three
-        # ~3-in diagram rows.  The bottom strip carries the reaction arrows.
-        ratios = (
-            ([0.6] if show_beam else [])
-            + [1.0, 1.0, 1.0]
-            + ([0.6] if show_reactions else [])
-        )
+        # Slim schematic strips (~0.6) for the beam and the reactions, ~3-in
+        # rows for the diagrams.
+        ratios = [0.6 if p in ("beam", "reactions") else 1.0 for p in panels]
         fig, axs = plt.subplots(
             len(ratios),
             1,
@@ -1024,52 +1044,102 @@ class BeamAnalysis:
             gridspec_kw={"height_ratios": ratios},
         )
         axs = np.atleast_1d(axs)
-        i0 = 0
-        if show_beam:
-            # The schematic stretches to fill its panel (equal_aspect=False) so
-            # it stays aligned in x with the diagrams below.
-            self._beam.plot(ax=axs[0], dimensions=False, equal_aspect=False, units=us)
-            axs[0].set_xlabel("")
-            i0 = 1
-        diag = axs[i0 : i0 + 3]
+        for p, ax in zip(panels, axs):
+            if p == "beam":
+                # The schematic stretches to fill its panel (equal_aspect=False)
+                # so it stays aligned in x with the other panels.
+                self._beam.plot(ax=ax, dimensions=False, equal_aspect=False, units=us)
+            elif p == "reactions":
+                from .render import BeamPlotter
 
-        ax = diag[0]
-        ax.plot([0, L], [0, 0], "k", lw=2)
-        ax.plot(res.x, res.M, "r")
-        ax.fill_between(res.x, 0, res.M, color="r", alpha=0.12)
-        ax.invert_yaxis()
-        ax.grid()
-        ax.set_ylabel(us.moment_axis)
-
-        ax = diag[1]
-        ax.plot([0, L], [0, 0], "k", lw=2)
-        ax.plot(res.x, res.V, "r")
-        ax.fill_between(res.x, 0, res.V, color="r", alpha=0.12)
-        ax.grid()
-        ax.set_ylabel(us.shear_axis)
-
-        ax = diag[2]
-        ax.plot([0, L], [0, 0], "k", lw=2)
-        xd, dd = self._beam_results.deflection_curve()
-        ax.plot(xd, dd * us.disp_scale, "r")
-        ax.grid()
-        ax.set_ylabel(us.deflection_axis)
-        if not show_reactions:
-            ax.set_xlabel(us.distance_axis)
-
-        if show_reactions:
-            from .render import BeamPlotter
-
-            rax = axs[i0 + 3]
-            bp = BeamPlotter(self._beam, loads=[])
-            bp.render_mpl(ax=rax, dimensions=False, equal_aspect=False, units=us)
-            vert, mom = self._reactions_by_node()
-            bp.render_reactions_mpl(rax, vert, mom)
-            rax.set_ylabel("Reactions")
+                bp = BeamPlotter(self._beam, loads=[])
+                bp.render_mpl(ax=ax, dimensions=False, equal_aspect=False, units=us)
+                vert, mom = self._reactions_by_node()
+                bp.render_reactions_mpl(ax, vert, mom)
+                ax.set_ylabel("Reactions")
+            else:
+                self._draw_diagram(p, ax, us, shade=p in ("M", "V"))
+        # Only the bottom panel carries the distance label.
+        for ax in axs[:-1]:
+            ax.set_xlabel("")
+        axs[-1].set_xlabel(us.distance_axis)
 
         if show:
             plt.show()
         return fig, axs
+
+    def _diagram_data(self, kind, us):
+        """
+        Stations, values, axis label and axis inversion of one result diagram.
+
+        Parameters
+        ----------
+        kind : {"M", "V", "D"}
+            Bending moment, shear force or deflection.
+        us : pycba.units.UnitSystem
+            The resolved display unit system.
+
+        Returns
+        -------
+        tuple
+            ``(x, y, ylabel, invert)``.
+        """
+        if kind == "D":
+            # the continuous deflected shape, without the diagram-closure
+            # padding that would draw spurious verticals at member ends
+            x, d = self._beam_results.deflection_curve()
+            return x, d * us.disp_scale, us.deflection_axis, False
+        res = self._beam_results.results
+        y, ylabel, invert = {
+            "M": (res.M, us.moment_axis, True),
+            "V": (res.V, us.shear_axis, False),
+        }[kind]
+        return res.x, y, ylabel, invert
+
+    def _decorate_diagram(self, ax, kind, us):
+        """
+        Set up an axes for a result diagram: zero baseline, grid, y-label and,
+        for the bending moment, the inverted (sagging-positive) y-axis.
+
+        Inverting is skipped if the axis is already inverted, so decorating
+        the same axes twice does not flip it back.
+        """
+        _, _, ylabel, invert = self._diagram_data(kind, us)
+        ax.plot([0, self._beam.length], [0, 0], "k", lw=2)
+        ax.grid()
+        ax.set_ylabel(ylabel)
+        if invert and not ax.yaxis_inverted():
+            ax.invert_yaxis()
+
+    def _draw_diagram(self, kind, ax, us, shade=False, decorate=True, **kwargs):
+        """
+        Draw one result diagram into ``ax``.
+
+        Parameters
+        ----------
+        kind : {"M", "V", "D"}
+            Bending moment, shear force or deflection.
+        ax : matplotlib.axes.Axes
+            Axes to draw into.
+        us : pycba.units.UnitSystem
+            The resolved display unit system.
+        shade : bool
+            Fill between the curve and the zero line (as in
+            :meth:`plot_results`).
+        decorate : bool
+            Also add the zero baseline, grid, y-label and (for the bending
+            moment) the inverted y-axis.
+        **kwargs
+            Forwarded to :meth:`matplotlib.axes.Axes.plot` for the curve.
+        """
+        x, y, _, _ = self._diagram_data(kind, us)
+        if decorate:
+            self._decorate_diagram(ax, kind, us)
+        kwargs.setdefault("color", "r")
+        ax.plot(x, y, **kwargs)
+        if shade:
+            ax.fill_between(x, 0, y, color=kwargs["color"], alpha=0.12)
+        return ax
 
     def _reactions_by_node(self):
         """
@@ -1152,7 +1222,15 @@ class BeamAnalysis:
         return fig, ax
 
     def _plot_diagram(
-        self, kind, ax=None, units=None, figsize=None, backend=None, **kwargs
+        self,
+        kind,
+        ax=None,
+        units=None,
+        figsize=None,
+        backend=None,
+        decorate=None,
+        shade=False,
+        **kwargs,
     ):
         """
         Draw a single result diagram (bending moment, shear, or deflection).
@@ -1162,7 +1240,8 @@ class BeamAnalysis:
         created and fully set up (zero baseline, axis labels, grid, and -- for
         the bending moment -- the inverted, sagging-positive y-axis); when an
         existing ``ax`` is passed only the curve is added, so a second analysis
-        can be overlaid for comparison without disturbing the axis.
+        can be overlaid for comparison without disturbing the axis.  Pass
+        ``decorate=True`` to set up a supplied axes as well.
 
         Parameters
         ----------
@@ -1174,6 +1253,13 @@ class BeamAnalysis:
             Display unit system (see :func:`pycba.set_units`).
         figsize : tuple(float, float), optional
             Figure size when a new axes is created.
+        decorate : bool, optional
+            Set up the axes (zero baseline, grid, labels, inverted moment
+            axis).  Defaults to ``True`` for a new axes and ``False`` for a
+            supplied ``ax``.
+        shade : bool
+            Fill between the curve and the zero line, as in
+            :meth:`plot_results` (default ``False``).
         **kwargs
             Forwarded to :meth:`matplotlib.axes.Axes.plot` for the curve
             (e.g. ``color``, ``ls``, ``lw``, ``label``).
@@ -1199,33 +1285,19 @@ class BeamAnalysis:
                 defl=self._beam_results.deflection_curve(),
             )
         us = resolve(units)
-        res = self._beam_results.results
-        L = self._beam.length
-        if kind == "D":
-            # the continuous deflected shape, without the diagram-closure
-            # padding that would draw spurious verticals at member ends
-            xplot, dvals = self._beam_results.deflection_curve()
-            y, ylabel, invert = dvals * us.disp_scale, us.deflection_axis, False
-        else:
-            xplot = res.x
-            y, ylabel, invert = {
-                "M": (res.M, us.moment_axis, True),
-                "V": (res.V, us.shear_axis, False),
-            }[kind]
-
+        if decorate is None:
+            decorate = ax is None
         if ax is None:
             _, ax = plt.subplots(figsize=figsize or (10, 3))
-            ax.plot([0, L], [0, 0], "k", lw=2)
-            ax.grid()
-            ax.set_ylabel(ylabel)
+        if decorate:
             ax.set_xlabel(us.distance_axis)
-            if invert:
-                ax.invert_yaxis()
-        kwargs.setdefault("color", "r")
-        ax.plot(xplot, y, **kwargs)
-        return ax
+        return self._draw_diagram(
+            kind, ax, us, shade=shade, decorate=decorate, **kwargs
+        )
 
-    def plot_bmd(self, ax=None, units=None, backend=None, **kwargs):
+    def plot_bmd(
+        self, ax=None, units=None, backend=None, decorate=None, shade=False, **kwargs
+    ):
         """
         Plot the bending-moment diagram.
 
@@ -1243,7 +1315,17 @@ class BeamAnalysis:
         backend : {"matplotlib", "plotly"}, optional
             Plotting backend; defaults to the global default (see
             :func:`pycba.set_backend`).  With ``"plotly"`` an interactive figure
-            is returned and ``ax``/``**kwargs`` do not apply.
+            is returned and ``ax``/``decorate``/``shade``/``**kwargs`` do not
+            apply.
+        decorate : bool, optional
+            Set up the axes: zero baseline, grid, axis labels and the inverted,
+            sagging-positive y-axis.  Defaults to ``True`` for a new axes and
+            ``False`` for a supplied ``ax`` (overlay); pass ``True`` to set up a
+            supplied axes, e.g. a panel of a custom layout.  An axis that is
+            already inverted is not inverted again.
+        shade : bool
+            Fill between the curve and the zero line, as in
+            :meth:`plot_results` (default ``False``).
         **kwargs
             Forwarded to the curve plot (``color``, ``ls``, ``lw``, ``label``).
 
@@ -1253,14 +1335,24 @@ class BeamAnalysis:
             The axes drawn into (``None`` before :meth:`analyze`), or a
             ``plotly.graph_objects.Figure`` with ``backend="plotly"``.
         """
-        return self._plot_diagram("M", ax=ax, units=units, backend=backend, **kwargs)
+        return self._plot_diagram(
+            "M",
+            ax=ax,
+            units=units,
+            backend=backend,
+            decorate=decorate,
+            shade=shade,
+            **kwargs,
+        )
 
-    def plot_sfd(self, ax=None, units=None, backend=None, **kwargs):
+    def plot_sfd(
+        self, ax=None, units=None, backend=None, decorate=None, shade=False, **kwargs
+    ):
         """
         Plot the shear-force diagram.
 
         See :meth:`plot_bmd` for the parameters (overlay via ``ax``, ``units``,
-        ``backend`` and matplotlib ``**kwargs``).
+        ``backend``, ``decorate``, ``shade`` and matplotlib ``**kwargs``).
 
         Returns
         -------
@@ -1268,14 +1360,24 @@ class BeamAnalysis:
             The axes drawn into (``None`` before :meth:`analyze`), or a
             ``plotly.graph_objects.Figure`` with ``backend="plotly"``.
         """
-        return self._plot_diagram("V", ax=ax, units=units, backend=backend, **kwargs)
+        return self._plot_diagram(
+            "V",
+            ax=ax,
+            units=units,
+            backend=backend,
+            decorate=decorate,
+            shade=shade,
+            **kwargs,
+        )
 
-    def plot_dsd(self, ax=None, units=None, backend=None, **kwargs):
+    def plot_dsd(self, ax=None, units=None, backend=None, decorate=None, **kwargs):
         """
         Plot the deflected-shape diagram.
 
         See :meth:`plot_bmd` for the parameters (overlay via ``ax``, ``units``,
-        ``backend`` and matplotlib ``**kwargs``).
+        ``backend``, ``decorate`` and matplotlib ``**kwargs``).  To draw the
+        deflected shape on the structure schematic instead, see
+        :meth:`plot_deflected_beam`.
 
         Returns
         -------
@@ -1283,7 +1385,173 @@ class BeamAnalysis:
             The axes drawn into (``None`` before :meth:`analyze`), or a
             ``plotly.graph_objects.Figure`` with ``backend="plotly"``.
         """
-        return self._plot_diagram("D", ax=ax, units=units, backend=backend, **kwargs)
+        return self._plot_diagram(
+            "D", ax=ax, units=units, backend=backend, decorate=decorate, **kwargs
+        )
+
+    def plot_deflected_beam(
+        self,
+        magnification="auto",
+        *,
+        loads=None,
+        ax=None,
+        units=None,
+        show=True,
+        figsize=None,
+        color="tab:blue",
+        scale_bar=True,
+        load_cases=None,
+        **kwargs,
+    ):
+        """
+        Draw the deflected shape on the structure schematic.
+
+        The beam, its supports and (optionally) its loads are drawn as the
+        usual schematic (see :meth:`plot_beam`), and the deflected shape from
+        :meth:`pycba.results.BeamResults.deflection_curve` is drawn over it,
+        magnified so that it can be seen.  The schematic glyphs are not to
+        scale, so the deflection has its own vertical scale: a compact scale
+        bar beside the beam reads the true deflection in display units (see
+        :func:`pycba.set_units`), and the x-axis keeps the distance along the
+        beam.
+
+        Parameters
+        ----------
+        magnification : "auto" or float
+            Factor by which the deflection is multiplied before it is drawn in
+            the (length) coordinates of the schematic.  ``"auto"`` (default)
+            scales the largest deflection to the height of a support glyph, so
+            the curve stays clear of the loads above the beam.
+        loads : list | LoadCase | LoadCombination, optional
+            Loads to draw on the schematic, as for :meth:`plot_beam`: ``None``
+            (default) draws the beam's own loads, ``[]`` the bare structure.
+        ax : matplotlib.axes.Axes, optional
+            Axes to draw into; a new figure is created if omitted.
+        units : str or pycba.units.UnitSystem, optional
+            Display unit system for the scale bar and the distance axis.
+        show : bool
+            Call ``matplotlib.pyplot.show()`` before returning (default True).
+        figsize : tuple(float, float), optional
+            Figure size when a new axes is created (default ``(10, 3.4)``).
+        color : str
+            Colour of the deflected shape and its scale bar.
+        scale_bar : bool
+            Draw the deflection scale bar (default ``True``).
+        load_cases : pycba.load_cases.LoadCases, optional
+            Required only when ``loads`` is a ``LoadCombination``.
+        **kwargs
+            Forwarded to :meth:`matplotlib.axes.Axes.plot` for the deflected
+            shape (e.g. ``lw``, ``ls``, ``label``).
+
+        Returns
+        -------
+        (matplotlib.figure.Figure, matplotlib.axes.Axes) or None
+            ``None`` (with a message) if :meth:`analyze` has not been run.
+
+        Raises
+        ------
+        ValueError
+            If ``magnification`` is neither ``"auto"`` nor a positive number.
+        """
+        from matplotlib.ticker import MaxNLocator
+        from .units import resolve
+
+        if not (
+            magnification == "auto"
+            or (
+                isinstance(magnification, (int, float, np.number))
+                and not isinstance(magnification, bool)
+                and np.isfinite(magnification)
+                and magnification > 0
+            )
+        ):
+            raise ValueError(
+                f"magnification must be 'auto' or a positive number, "
+                f"got {magnification!r}"
+            )
+        if self._beam_results is None:
+            print("Nothing to plot - run analysis first")
+            return None
+        us = resolve(units)
+        L = self._beam.length
+        sh = 0.05 * L  # support glyph unit height, as in the schematic
+
+        if ax is None:
+            fig, ax = plt.subplots(figsize=figsize or (10, 3.4))
+        else:
+            fig = ax.figure
+        self._beam.plot(
+            loads,
+            ax=ax,
+            load_cases=load_cases,
+            dimensions=False,
+            equal_aspect=False,
+            units=us,
+        )
+
+        x, d = self._beam_results.deflection_curve()
+        dmax = float(np.max(np.abs(d))) if len(d) else 0.0
+        if magnification == "auto":
+            # The support glyphs hang to about 1.5 * sh below the beam.
+            mag = 1.5 * sh / dmax if dmax > 0 else 1.0
+        else:
+            mag = float(magnification)
+        y = d * mag
+        kwargs.setdefault("lw", 2.2)
+        kwargs.setdefault("label", f"Deflected shape (\u00d7{mag:.3g})")
+        ax.plot(x, y, color=color, zorder=6, **kwargs)
+
+        ymin, ymax = ax.get_ylim()
+        pad = 0.3 * sh
+        ax.set_ylim(min(ymin, y.min() - pad), max(ymax, y.max() + pad))
+
+        if scale_bar and dmax > 0:
+            # Ticks in display units over the plotted range (and zero), placed
+            # at their magnified height in the schematic's coordinates.
+            dd = d * us.disp_scale
+            lo, hi = min(dd.min(), 0.0), max(dd.max(), 0.0)
+            ticks = MaxNLocator(nbins=3, steps=[1, 2, 2.5, 5, 10]).tick_values(lo, hi)
+            span = hi - lo
+            tol = 1e-9 * span
+            ticks = ticks[(ticks >= lo - tol) & (ticks <= hi + tol)]
+            if 0.0 not in ticks:
+                ticks = np.sort(np.append(ticks, 0.0))
+            yt = ticks / us.disp_scale * mag
+            xb = -0.10 * L
+            tk = 0.012 * L
+            ax.plot([xb, xb], [yt.min(), yt.max()], color=color, lw=1.2, zorder=6)
+            for t, yy in zip(ticks, yt):
+                ax.plot([xb - tk, xb], [yy, yy], color=color, lw=1.2, zorder=6)
+                ax.text(
+                    xb - 1.5 * tk,
+                    yy,
+                    "0" if abs(t) <= tol else f"{t:g}".replace("-", "\u2212"),
+                    ha="right",
+                    va="center",
+                    fontsize=8,
+                    color=color,
+                )
+            ax.text(
+                xb,
+                yt.max() + 0.4 * sh,
+                us.disp_label or "deflection",
+                ha="center",
+                va="bottom",
+                fontsize=8,
+                color=color,
+            )
+            # Room on the left for the scale bar; the distance axis itself
+            # still runs over the beam only.
+            ax.set_xlim(min(ax.get_xlim()[0], -0.2 * L), ax.get_xlim()[1])
+            eps = 1e-9 * L
+            ax.set_xticks([t for t in ax.get_xticks() if -eps <= t <= L + eps])
+            ax.spines["bottom"].set_bounds(0.0, L)
+            ax.set_ylim(ax.get_ylim()[0], max(ax.get_ylim()[1], yt.max() + 1.2 * sh))
+        ax.legend(loc="lower right", fontsize=8)
+
+        if show:
+            plt.show()
+        return fig, ax
 
     def __repr__(self) -> str:
         b = self._beam
@@ -1295,3 +1563,47 @@ class BeamAnalysis:
             f"{n_sup} support{'' if n_sup == 1 else 's'}, "
             f"{n_loads} load{'' if n_loads == 1 else 's'}, {state})"
         )
+
+
+#: Panel identifiers accepted by :meth:`BeamAnalysis.plot_results`.
+RESULT_PANELS = ("beam", "reactions", "M", "V", "D")
+
+
+def _check_panels(panels):
+    """
+    Validate a ``panels`` argument of :meth:`BeamAnalysis.plot_results`.
+
+    Parameters
+    ----------
+    panels : sequence of str
+        Panel identifiers, each one of :data:`RESULT_PANELS`, each at most
+        once.
+
+    Returns
+    -------
+    tuple of str
+        The panels, in order.
+
+    Raises
+    ------
+    ValueError
+        If ``panels`` is a bare string, is empty, repeats a panel or names an
+        unknown panel.
+    """
+    if isinstance(panels, str):
+        raise ValueError(
+            f"panels must be a sequence of panel names, e.g. ('M', 'V'), "
+            f"not the string {panels!r}"
+        )
+    panels = tuple(panels)
+    if not panels:
+        raise ValueError("panels must name at least one panel")
+    unknown = [p for p in panels if p not in RESULT_PANELS]
+    if unknown:
+        raise ValueError(
+            f"Unknown panel(s) {unknown}; choose from {list(RESULT_PANELS)}"
+        )
+    repeated = sorted({p for p in panels if panels.count(p) > 1})
+    if repeated:
+        raise ValueError(f"Panel(s) {repeated} requested more than once")
+    return panels
